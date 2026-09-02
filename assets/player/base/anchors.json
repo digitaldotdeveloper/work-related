@@ -1,0 +1,672 @@
+{
+ "_comment": "Written by tools/cutout.py. Every frame shares one crop and one scale, so groundY and centreX are constants, not per-frame values.",
+ "frameW": 131,
+ "frameH": 135,
+ "groundY": 130.7,
+ "centreX": 65.7,
+ "standingH": 124,
+ "poses": [
+  "air-hit",
+  "air-throw-down",
+  "backflip",
+  "block",
+  "block-hit",
+  "c1-hit",
+  "c1-wind",
+  "c2-hit",
+  "c2-wind",
+  "c3-hit",
+  "c3-wind",
+  "c4-hit",
+  "c4-wind",
+  "c5-hit",
+  "c5-wind",
+  "carry",
+  "carry-small",
+  "carry-small-walk-1",
+  "carry-small-walk-2",
+  "carry-walk-1",
+  "carry-walk-2",
+  "choke",
+  "dodge",
+  "dodge-1",
+  "dodge-2",
+  "down",
+  "elbow-hit",
+  "fall",
+  "getup",
+  "grab-hold",
+  "grab-jump",
+  "grab-slap",
+  "grab-slap-hit",
+  "grab-slap-rec",
+  "grab-walk-1",
+  "grab-walk-2",
+  "heavy-hit",
+  "heavy-wind",
+  "hurt",
+  "idle",
+  "idle-beard-1",
+  "idle-beard-2",
+  "idle-beard-3",
+  "idle-beard-4",
+  "idle-scratch-1",
+  "idle-scratch-2",
+  "idle-scratch-3",
+  "idle-scratch-4",
+  "idle-whistle-1",
+  "idle-whistle-2",
+  "idle-whistle-3",
+  "idle-whistle-4",
+  "idle2",
+  "jump-apex",
+  "jump-kick",
+  "jump-kick-rec",
+  "jump-up",
+  "knee-hit",
+  "land",
+  "parry",
+  "roundhouse-1",
+  "roundhouse-2",
+  "run-1",
+  "run-2",
+  "run-3",
+  "run-4",
+  "run-5",
+  "run-6",
+  "run-7",
+  "run-8",
+  "sit",
+  "spray",
+  "swing",
+  "taunt",
+  "throw",
+  "toss-small",
+  "uppercut-hit",
+  "uppercut-wind",
+  "walk-1",
+  "walk-2",
+  "walk-3",
+  "walk-4"
+ ],
+ "poseBottom": {
+  "air-hit": 107.5,
+  "air-throw-down": 130.4,
+  "backflip": 130.4,
+  "block": 130.4,
+  "block-hit": 130.4,
+  "c1-hit": 130.4,
+  "c1-wind": 130.4,
+  "c2-hit": 126.8,
+  "c2-wind": 130.4,
+  "c3-hit": 130.2,
+  "c3-wind": 129.9,
+  "c4-hit": 130.4,
+  "c4-wind": 130.4,
+  "c5-hit": 129.9,
+  "c5-wind": 130.2,
+  "carry": 129.9,
+  "carry-small": 130.4,
+  "carry-small-walk-1": 130.4,
+  "carry-small-walk-2": 130.4,
+  "carry-walk-1": 129.9,
+  "carry-walk-2": 129.9,
+  "choke": 129.9,
+  "dodge": 130.4,
+  "dodge-1": 130.4,
+  "dodge-2": 130.4,
+  "down": 130.7,
+  "elbow-hit": 130.4,
+  "fall": 126.1,
+  "getup": 130.4,
+  "grab-hold": 129.9,
+  "grab-jump": 130.4,
+  "grab-slap": 130.2,
+  "grab-slap-hit": 127.9,
+  "grab-slap-rec": 130.4,
+  "grab-walk-1": 129.9,
+  "grab-walk-2": 129.9,
+  "heavy-hit": 129.4,
+  "heavy-wind": 130.4,
+  "hurt": 129.7,
+  "idle": 130.7,
+  "idle-beard-1": 130.4,
+  "idle-beard-2": 130.4,
+  "idle-beard-3": 130.4,
+  "idle-beard-4": 130.4,
+  "idle-scratch-1": 130.4,
+  "idle-scratch-2": 130.4,
+  "idle-scratch-3": 130.4,
+  "idle-scratch-4": 130.4,
+  "idle-whistle-1": 130.4,
+  "idle-whistle-2": 130.4,
+  "idle-whistle-3": 130.4,
+  "idle-whistle-4": 130.4,
+  "idle2": 130.4,
+  "jump-apex": 133.3,
+  "jump-kick": 130.4,
+  "jump-kick-rec": 130.4,
+  "jump-up": 124.0,
+  "knee-hit": 130.4,
+  "land": 130.4,
+  "parry": 130.4,
+  "roundhouse-1": 130.4,
+  "roundhouse-2": 130.4,
+  "run-1": 130.4,
+  "run-2": 130.4,
+  "run-3": 119.9,
+  "run-4": 130.4,
+  "run-5": 130.4,
+  "run-6": 130.4,
+  "run-7": 127.6,
+  "run-8": 130.4,
+  "sit": 130.4,
+  "spray": 130.4,
+  "swing": 130.4,
+  "taunt": 130.4,
+  "throw": 130.2,
+  "toss-small": 130.4,
+  "uppercut-hit": 130.4,
+  "uppercut-wind": 130.4,
+  "walk-1": 128.4,
+  "walk-2": 128.4,
+  "walk-3": 129.9,
+  "walk-4": 127.3
+ },
+ "poseTop": {
+  "air-hit": 6.7,
+  "air-throw-down": 14.1,
+  "backflip": 14.1,
+  "block": 14.1,
+  "block-hit": 14.1,
+  "c1-hit": 6.7,
+  "c1-wind": 6.7,
+  "c2-hit": 12.1,
+  "c2-wind": 6.7,
+  "c3-hit": 9.5,
+  "c3-wind": 10.3,
+  "c4-hit": 6.7,
+  "c4-wind": 29.1,
+  "c5-hit": 13.4,
+  "c5-wind": 6.7,
+  "carry": 9.3,
+  "carry-small": 6.7,
+  "carry-small-walk-1": 6.7,
+  "carry-small-walk-2": 6.7,
+  "carry-walk-1": 6.7,
+  "carry-walk-2": 6.9,
+  "choke": 6.9,
+  "dodge": 41.4,
+  "dodge-1": 23.9,
+  "dodge-2": 38.8,
+  "down": 99.0,
+  "elbow-hit": 6.7,
+  "fall": 8.0,
+  "getup": 41.4,
+  "grab-hold": 8.7,
+  "grab-jump": 14.1,
+  "grab-slap": 6.7,
+  "grab-slap-hit": 4.6,
+  "grab-slap-rec": 6.9,
+  "grab-walk-1": 6.7,
+  "grab-walk-2": 6.9,
+  "heavy-hit": 11.3,
+  "heavy-wind": 6.7,
+  "hurt": 12.6,
+  "idle": 6.7,
+  "idle-beard-1": 6.7,
+  "idle-beard-2": 6.7,
+  "idle-beard-3": 6.7,
+  "idle-beard-4": 6.7,
+  "idle-scratch-1": 6.7,
+  "idle-scratch-2": 6.7,
+  "idle-scratch-3": 6.7,
+  "idle-scratch-4": 6.7,
+  "idle-whistle-1": 6.7,
+  "idle-whistle-2": 6.7,
+  "idle-whistle-3": 6.7,
+  "idle-whistle-4": 6.7,
+  "idle2": 6.7,
+  "jump-apex": 6.7,
+  "jump-kick": 6.7,
+  "jump-kick-rec": 23.9,
+  "jump-up": 2.1,
+  "knee-hit": 6.7,
+  "land": 23.9,
+  "parry": 6.7,
+  "roundhouse-1": 6.7,
+  "roundhouse-2": 6.7,
+  "run-1": 12.9,
+  "run-2": 12.9,
+  "run-3": 12.9,
+  "run-4": 12.9,
+  "run-5": 12.9,
+  "run-6": 12.9,
+  "run-7": 16.5,
+  "run-8": 6.7,
+  "sit": 31.4,
+  "spray": 8.2,
+  "swing": 6.7,
+  "taunt": 7.2,
+  "throw": 6.7,
+  "toss-small": 6.7,
+  "uppercut-hit": 6.7,
+  "uppercut-wind": 29.1,
+  "walk-1": 6.9,
+  "walk-2": 6.7,
+  "walk-3": 6.4,
+  "walk-4": 6.7
+ },
+ "heads": {
+  "air-hit": [
+   65.0,
+   16.0,
+   13.0
+  ],
+  "air-throw-down": [
+   65.5,
+   31.0,
+   13.0
+  ],
+  "backflip": [
+   74.5,
+   118.5,
+   13.0
+  ],
+  "block": [
+   64.0,
+   23.0,
+   13.0
+  ],
+  "block-hit": [
+   66.5,
+   22.5,
+   13.0
+  ],
+  "c1-hit": [
+   65.0,
+   16.0,
+   13.0
+  ],
+  "c1-wind": [
+   65.0,
+   16.0,
+   13.0
+  ],
+  "c2-hit": [
+   82.0,
+   21.5,
+   13.0
+  ],
+  "c2-wind": [
+   65.0,
+   16.0,
+   13.0
+  ],
+  "c3-hit": [
+   74.0,
+   19.0,
+   13.0
+  ],
+  "c3-wind": [
+   72.0,
+   25.0,
+   13.0
+  ],
+  "c4-hit": [
+   71.0,
+   17.0,
+   13.0
+  ],
+  "c4-wind": [
+   68.0,
+   36.0,
+   13.0
+  ],
+  "c5-hit": [
+   48.0,
+   22.0,
+   13.0
+  ],
+  "c5-wind": [
+   66.0,
+   18.5,
+   13.0
+  ],
+  "carry": [
+   58.5,
+   17.5,
+   13.0
+  ],
+  "carry-small": [
+   64.5,
+   17.0,
+   13.0
+  ],
+  "carry-small-walk-1": [
+   64.5,
+   20.5,
+   13.0
+  ],
+  "carry-small-walk-2": [
+   64.5,
+   20.5,
+   13.0
+  ],
+  "carry-walk-1": [
+   57.5,
+   21.5,
+   13.0
+  ],
+  "carry-walk-2": [
+   60.0,
+   19.5,
+   13.0
+  ],
+  "choke": [
+   73.5,
+   14.0,
+   13.0
+  ],
+  "dodge": [
+   99.5,
+   56.0,
+   13.0
+  ],
+  "dodge-1": [
+   59.5,
+   31.0,
+   13.0
+  ],
+  "dodge-2": [
+   58.0,
+   44.0,
+   13.0
+  ],
+  "down": [
+   15.5,
+   110.5,
+   13.0
+  ],
+  "elbow-hit": [
+   64.5,
+   16.0,
+   13.0
+  ],
+  "fall": [
+   70.5,
+   16.5,
+   13.0
+  ],
+  "getup": [
+   83.5,
+   52.5,
+   13.0
+  ],
+  "grab-hold": [
+   71.5,
+   18.0,
+   13.0
+  ],
+  "grab-jump": [
+   65.5,
+   26.5,
+   13.0
+  ],
+  "grab-slap": [
+   70.0,
+   16.0,
+   13.0
+  ],
+  "grab-slap-hit": [
+   69.0,
+   14.0,
+   13.0
+  ],
+  "grab-slap-rec": [
+   69.0,
+   20.0,
+   13.0
+  ],
+  "grab-walk-1": [
+   59.0,
+   20.0,
+   13.0
+  ],
+  "grab-walk-2": [
+   56.0,
+   20.0,
+   13.0
+  ],
+  "heavy-hit": [
+   79.0,
+   21.5,
+   13.0
+  ],
+  "heavy-wind": [
+   65.0,
+   16.0,
+   13.0
+  ],
+  "hurt": [
+   41.0,
+   29.5,
+   13.0
+  ],
+  "idle": [
+   69.5,
+   15.5,
+   13.0
+  ],
+  "idle-beard-1": [
+   63.5,
+   16.5,
+   13.0
+  ],
+  "idle-beard-2": [
+   64.5,
+   16.5,
+   13.0
+  ],
+  "idle-beard-3": [
+   64.5,
+   20.5,
+   13.0
+  ],
+  "idle-beard-4": [
+   64.5,
+   17.0,
+   13.0
+  ],
+  "idle-scratch-1": [
+   62.0,
+   19.0,
+   13.0
+  ],
+  "idle-scratch-2": [
+   68.5,
+   19.0,
+   13.0
+  ],
+  "idle-scratch-3": [
+   64.5,
+   16.5,
+   13.0
+  ],
+  "idle-scratch-4": [
+   64.5,
+   20.5,
+   13.0
+  ],
+  "idle-whistle-1": [
+   64.5,
+   16.0,
+   13.0
+  ],
+  "idle-whistle-2": [
+   65.5,
+   17.0,
+   13.0
+  ],
+  "idle-whistle-3": [
+   64.5,
+   17.0,
+   13.0
+  ],
+  "idle-whistle-4": [
+   64.5,
+   20.5,
+   13.0
+  ],
+  "idle2": [
+   65.0,
+   16.0,
+   13.0
+  ],
+  "jump-apex": [
+   69.5,
+   15.0,
+   13.0
+  ],
+  "jump-kick": [
+   65.5,
+   20.0,
+   13.0
+  ],
+  "jump-kick-rec": [
+   64.5,
+   32.0,
+   13.0
+  ],
+  "jump-up": [
+   67.5,
+   17.5,
+   13.0
+  ],
+  "knee-hit": [
+   65.0,
+   20.5,
+   13.0
+  ],
+  "land": [
+   97.0,
+   43.0,
+   13.0
+  ],
+  "parry": [
+   66.0,
+   16.0,
+   13.0
+  ],
+  "roundhouse-1": [
+   56.0,
+   15.0,
+   13.0
+  ],
+  "roundhouse-2": [
+   40.0,
+   15.0,
+   13.0
+  ],
+  "run-1": [
+   93.0,
+   23.0,
+   13.0
+  ],
+  "run-2": [
+   95.0,
+   25.0,
+   13.0
+  ],
+  "run-3": [
+   95.0,
+   23.0,
+   13.0
+  ],
+  "run-4": [
+   90.5,
+   24.5,
+   13.0
+  ],
+  "run-5": [
+   65.0,
+   22.0,
+   13.0
+  ],
+  "run-6": [
+   97.5,
+   24.5,
+   13.0
+  ],
+  "run-7": [
+   92.0,
+   26.5,
+   13.0
+  ],
+  "run-8": [
+   94.0,
+   22.5,
+   13.0
+  ],
+  "sit": [
+   52.5,
+   38.5,
+   13.0
+  ],
+  "spray": [
+   70.5,
+   18.5,
+   13.0
+  ],
+  "swing": [
+   69.5,
+   15.5,
+   13.0
+  ],
+  "taunt": [
+   67.5,
+   14.5,
+   13.0
+  ],
+  "throw": [
+   65.0,
+   16.0,
+   13.0
+  ],
+  "toss-small": [
+   54.5,
+   17.0,
+   13.0
+  ],
+  "uppercut-hit": [
+   68.0,
+   22.5,
+   13.0
+  ],
+  "uppercut-wind": [
+   65.0,
+   36.5,
+   13.0
+  ],
+  "walk-1": [
+   65.0,
+   21.5,
+   13.0
+  ],
+  "walk-2": [
+   65.0,
+   16.0,
+   13.0
+  ],
+  "walk-3": [
+   70.0,
+   14.5,
+   13.0
+  ],
+  "walk-4": [
+   69.5,
+   15.5,
+   13.0
+  ]
+ }
+}

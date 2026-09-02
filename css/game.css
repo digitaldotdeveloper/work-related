@@ -1,0 +1,544 @@
+/* WORST EMPLOYEE — feel test. Greybox UI: readable, ugly on purpose. */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#0a0b0e;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  color:#e8eaf0;user-select:none;-webkit-user-select:none;touch-action:none}
+
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+/* A notch or a rounded corner will happily eat the HUD. Everything that hugs an
+   edge gets pushed in by the safe area; the canvas itself still fills edge to
+   edge, because losing a few pixels of office is fine and losing the coin
+   counter is not. */
+:root{
+  --sa-t: env(safe-area-inset-top, 0px);
+  --sa-r: env(safe-area-inset-right, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-l: env(safe-area-inset-left, 0px);
+}
+#game{display:block;image-rendering:auto;background:#12141a;touch-action:none}
+.hidden{display:none !important}
+
+/* ---------------- HUD ---------------- */
+#hud{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
+.hud-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
+  align-items:flex-start;gap:12px;
+  padding:calc(10px + var(--sa-t)) calc(12px + var(--sa-r)) 10px calc(12px + var(--sa-l))}
+.hud-left{display:flex;flex-direction:column;gap:3px}
+.stat{display:flex;gap:8px;align-items:baseline;
+  background:rgba(10,11,14,.55);padding:3px 8px;border-radius:4px;backdrop-filter:blur(3px)}
+.stat .k{font-size:9px;letter-spacing:.14em;color:#8d93a6;font-weight:700}
+/* The one quiet reference line that replaced four separate stat plates. */
+.stat-min{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;max-width:250px;
+  background:rgba(10,11,14,.5);padding:3px 8px;border-radius:4px;backdrop-filter:blur(3px);
+  font-size:9px;letter-spacing:.06em;color:#8d93a6;font-weight:700}
+.stat-min b{font-size:11px;font-weight:800;color:#c6ccdd;letter-spacing:0}
+.stat .v{font-size:15px;font-weight:800;letter-spacing:.02em}
+#hDamage{color:#ff8a5c}
+#hCoins{color:#ffd75e}
+
+.hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.anger{background:rgba(10,11,14,.55);padding:5px 8px;border-radius:4px;min-width:150px}
+.anger-label{font-size:9px;letter-spacing:.12em;color:#8d93a6;font-weight:700;margin-bottom:4px}
+.anger-label b{color:#ff6b6b;letter-spacing:.06em}
+.anger-bar{height:6px;background:#252838;border-radius:3px;overflow:hidden}
+.anger-bar i{display:block;height:100%;width:0%;border-radius:3px;
+  background:linear-gradient(90deg,#5ec8ff,#ffd75e 45%,#ff5c5c);transition:width .18s}
+
+/* chaos chain */
+.chain-wrap{position:absolute;top:52px;left:50%;transform:translateX(-50%);
+  text-align:center;opacity:0;transition:opacity .12s}
+.chain-wrap.on{opacity:1}
+.chain-x{font-size:30px;font-weight:900;letter-spacing:.04em;color:#ffd75e;
+  text-shadow:0 2px 0 #7a4a00,0 0 18px rgba(255,215,94,.5)}
+.chain-bar{width:120px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;
+  margin:5px auto 0;overflow:hidden}
+.chain-bar i{display:block;height:100%;width:100%;background:#ffd75e}
+
+.boost{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+  background:#6b3f14;border:1px solid #c98a3e;color:#ffd9a8;font-size:11px;font-weight:800;
+  letter-spacing:.1em;padding:5px 12px;border-radius:20px}
+
+/* OUT OF THE MIDDLE. Four things were rendering in the same 130px band over the
+   fight: CHAOS x N, the combo counter, the coin float and this. The centre of
+   the screen is where the game is; it is the worst place to put text.
+   The toast is the least urgent of the four, so it goes lowest. */
+.toast{position:absolute;left:50%;bottom:13%;top:auto;transform:translateX(-50%);
+  font-size:17px;font-weight:800;letter-spacing:.02em;text-align:center;line-height:1.35;
+  opacity:0;transition:opacity .25s;max-width:62%;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.toast.on{opacity:1}
+.toast.boss{color:#ff7b7b}
+
+/* ---------------- TOUCH ---------------- */
+#touch{position:absolute;inset:0;pointer-events:none}
+#stickZone{position:absolute;left:0;bottom:0;width:45%;height:62%;pointer-events:auto}
+#stickBase{position:absolute;width:112px;height:112px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
+  transform:translate(-50%,-50%);opacity:0;transition:opacity .12s;left:0;top:0}
+/* The pad should not compete with the fight. The stick sits at 10% until a
+   thumb is actually on it, and the action buttons at 40% — present enough to
+   aim for, quiet enough to see the game through. */
+#stickBase{opacity:.10}
+#stickBase.on{opacity:.55}
+#btnPad .tb{opacity:.40;transition:opacity .1s,transform .06s}
+#btnPad .tb:active{opacity:.85}
+#stickBase.on{opacity:1}
+#stickNub{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;
+  background:rgba(255,255,255,.3);transform:translate(-50%,-50%)}
+
+#btnPad{position:absolute;right:calc(14px + var(--sa-r));bottom:calc(14px + var(--sa-b));width:196px;height:196px;pointer-events:none}
+.tb{position:absolute;pointer-events:auto;border:2px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.09);color:#fff;border-radius:50%;backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:0}
+.tb svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:2.1;
+  stroke-linecap:round;stroke-linejoin:round}
+.tb-hit svg{width:52%;height:52%;fill:currentColor;stroke:none}
+.tb:active,.tb.down{background:rgba(255,255,255,.3);transform:scale(.93)}
+.tb-hit  {right:0;   bottom:56px; width:84px;height:84px;
+          background:rgba(255,110,110,.2);border-color:rgba(255,120,120,.45)}
+.tb-jump {right:78px;bottom:0;    width:70px;height:70px}
+.tb-dodge{right:96px;bottom:78px; width:62px;height:62px}
+.tb-grab {right:14px;bottom:146px;width:62px;height:62px;
+          background:rgba(120,190,255,.16);border-color:rgba(120,190,255,.4)}
+
+/* ---------------- SCREENS ---------------- */
+.screen{position:absolute;inset:0;background:#0a0b0e;display:flex;align-items:flex-start;
+  justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  z-index:20;padding:22px 16px}
+/* `margin:auto` centres the panel AND leaves it scrollable. `align-items:center`
+   looks identical until the content is taller than the screen, at which point it
+   overflows equally in BOTH directions and the top becomes unreachable — the
+   first mission card was sitting at y=-424 with no way to scroll up to it. */
+.screen-inner{width:100%;max-width:440px;text-align:center;margin:auto}
+.pre{font-size:11px;letter-spacing:.28em;color:#7d8397;margin-bottom:5px;font-weight:700}
+h1{font-size:clamp(38px,11vw,62px);line-height:.9;letter-spacing:-.02em;font-weight:900;
+  margin:14px 0 10px;background:linear-gradient(180deg,#fff,#9aa2bb);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:22px;letter-spacing:.16em;font-weight:900;margin-bottom:16px}
+h3{font-size:11px;letter-spacing:.18em;color:#8d93a6;margin:18px 0 7px}
+.tag{font-size:12px;color:#ffd75e;font-weight:800;letter-spacing:.06em;margin-bottom:18px}
+.build{font-size:9px;letter-spacing:.2em;color:#5e6478;margin-bottom:18px}
+.note{font-size:11px;line-height:1.6;color:#7d8397;margin-top:18px}
+.note b{color:#a9b0c6}
+.screen p{font-size:12.5px;line-height:1.65;color:#9aa1b5;margin-bottom:9px;text-align:left}
+.screen p b{color:#e8eaf0}
+
+.big-btn{display:block;width:100%;margin:12px 0 0;padding:15px;border:0;border-radius:8px;
+  background:#ffd75e;color:#1a1204;font-size:15px;font-weight:900;letter-spacing:.1em;cursor:pointer}
+.big-btn:active{transform:scale(.98)}
+.ghost-btn{padding:8px 12px;border:1px solid rgba(255,255,255,.2);border-radius:6px;
+  background:rgba(255,255,255,.05);color:#c6ccdd;font-size:10px;font-weight:800;
+  letter-spacing:.1em;cursor:pointer;pointer-events:auto}
+.ghost-btn.wide{display:block;width:100%;margin-top:9px;padding:12px}
+
+.keys{text-align:left;margin-bottom:6px}
+.keys>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;
+  border-bottom:1px solid rgba(255,255,255,.07);font-size:11.5px}
+.keys b{letter-spacing:.08em;white-space:nowrap}
+.keys span{color:#8d93a6;text-align:right}
+
+.rows{text-align:left;margin-bottom:14px}
+.rows>div{display:flex;justify-content:space-between;padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,.07);font-size:12.5px}
+.rows .lk{color:#8d93a6;letter-spacing:.06em}
+.rows .lv{font-weight:800;font-variant-numeric:tabular-nums}
+.rank{margin:16px 0;font-size:9px;letter-spacing:.22em;color:#8d93a6}
+.rank b{display:block;margin-top:6px;font-size:27px;letter-spacing:.06em;color:#ffd75e}
+
+#rotate{position:absolute;inset:0;background:#0a0b0e;z-index:60;display:flex;
+  align-items:center;justify-content:center;text-align:center;font-size:12px;
+  letter-spacing:.16em;color:#8d93a6;line-height:2.4}
+#rotate div{color:#e8eaf0}
+#rotate div::first-line{font-size:38px}
+
+/* ---------------- CHARACTER CREATION ---------------- */
+.create-inner{max-width:520px}
+.create-top{display:flex;gap:14px;align-items:stretch;margin-bottom:14px;text-align:left}
+#preview{flex:0 0 auto;width:150px;height:auto;background:linear-gradient(180deg,#1a1d27,#12141a);
+  border:1px solid rgba(255,255,255,.09);border-radius:8px}
+.profile{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+.namefield{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.namefield span{font-size:8.5px;letter-spacing:.18em;color:#8d93a6;font-weight:700}
+.namefield input{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+  border-radius:5px;padding:8px 9px;color:#fff;font:800 15px/1 system-ui;letter-spacing:.06em;
+  width:100%;text-transform:uppercase}
+.namefield input:focus{outline:0;border-color:#ffd75e}
+.prow{display:flex;justify-content:space-between;gap:8px;font-size:10px;
+  padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.prow span{color:#8d93a6;letter-spacing:.1em}
+.prow b{color:#c6ccdd}
+
+.orow{margin-bottom:9px;text-align:left}
+.orow>label{display:block;font-size:8.5px;letter-spacing:.18em;color:#8d93a6;
+  font-weight:700;margin-bottom:5px}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.sw{border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#c6ccdd;
+  border-radius:6px;cursor:pointer;font:700 9.5px/1 system-ui;letter-spacing:.06em;
+  padding:7px 9px;text-transform:uppercase}
+.sw.col{width:30px;height:30px;padding:0;border-radius:50%}
+.sw.on{border-color:#ffd75e;box-shadow:0 0 0 2px rgba(255,215,94,.25)}
+.sw:active{transform:scale(.94)}
+
+/* On a landscape phone the option list is taller than the screen, and the
+   preview scrolled away — you were choosing clothes blind. Pin it. */
+.create-top{position:sticky;top:-24px;z-index:5;padding:10px 0 12px;
+  background:linear-gradient(180deg,#0a0b0e 78%,rgba(10,11,14,0));
+  margin-bottom:6px}
+@media (max-height:460px){
+  #preview{width:104px}
+  .create-top{top:-24px}
+  .prow{font-size:9px;padding:2px 0}
+}
+.soon{margin-left:8px;padding:1px 5px;border-radius:3px;font-size:8px;letter-spacing:.1em;
+  background:rgba(255,215,94,.14);color:#ffd75e;border:1px solid rgba(255,215,94,.3)}
+
+/* ---------------- random events ---------------- */
+/* The clock is also left:50% top:8px. Both only appear on a timed day, which
+   is still locked, so they have never been seen together — but they would draw
+   straight on top of each other the first time they were. The event bar sits
+   under it. */
+.event-bar{position:absolute;left:50%;top:calc(46px + var(--sa-t));transform:translateX(-50%);
+  background:rgba(10,11,14,.72);border:1px solid rgba(255,215,94,.35);
+  border-radius:5px;padding:5px 12px 6px;min-width:190px;text-align:center;
+  backdrop-filter:blur(4px)}
+.event-bar #eventName{font-size:10px;letter-spacing:.18em;font-weight:900;color:#ffd75e}
+.event-fill{height:3px;background:rgba(255,255,255,.16);border-radius:2px;margin-top:5px;overflow:hidden}
+.event-fill i{display:block;height:100%;background:#ffd75e;transition:width .2s linear}
+.toast.event{color:#ffd75e}
+
+/* ---------------- opening (script section 4) ---------------- */
+.intro .pre{opacity:0;animation:introIn .5s ease forwards}
+.intro .l1{animation-delay:.15s}
+.intro .l2{animation-delay:1.05s}
+.intro .l3{animation-delay:1.95s}
+@keyframes introIn{from{opacity:0;transform:translateY(6px);letter-spacing:.5em}
+                   to{opacity:1;transform:none;letter-spacing:.28em}}
+#title h1{opacity:0;animation:titleIn .7s cubic-bezier(.2,.9,.2,1) 2.6s forwards}
+@keyframes titleIn{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:none}}
+#title .tag,#title .build,#title #btnStart,#title #btnHelp,#title .note,#title a.ghost-btn{
+  opacity:0;animation:fadeUp .5s ease forwards}
+#title .tag{animation-delay:3.1s}
+#title .build{animation-delay:3.25s}
+#title #btnStart{animation-delay:3.4s}
+#title #btnHelp{animation-delay:3.55s}
+#title a.ghost-btn{animation-delay:3.65s}
+#title .note{animation-delay:3.8s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .intro .pre,#title h1,#title .tag,#title .build,#title #btnStart,#title #btnHelp,
+  #title .note,#title a.ghost-btn{animation:none;opacity:1}
+}
+
+/* outfit preset cards */
+.sw.outfit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  text-align:left;padding:8px 10px;min-width:132px;text-transform:none}
+.sw.outfit b{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#e8eaf0}
+.sw.outfit span{font-size:9px;color:#8d93a6;letter-spacing:.02em;font-weight:600}
+.sw.outfit.on b{color:#ffd75e}
+
+/* ---------------- supply cupboard ---------------- */
+.shop-inner{max-width:560px}
+.bank{font-size:10px;letter-spacing:.18em;color:#8d93a6;font-weight:700;margin-bottom:14px}
+.bank b{color:#ffd75e;font-size:17px;letter-spacing:.02em;margin-left:6px}
+.wpn{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+  padding:11px 12px;margin-bottom:8px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);color:#e8eaf0}
+.wpn:disabled{cursor:default}
+.wpn.owned{border-color:rgba(110,184,122,.4)}
+.wpn.equipped{border-color:#ffd75e;background:rgba(255,215,94,.09)}
+.wpn.locked{opacity:.55}
+.wpn .pic{flex:0 0 62px;height:44px;display:flex;align-items:center;justify-content:center}
+.wpn .pic img{max-width:100%;max-height:100%;image-rendering:auto}
+.wpn .fist{font-size:22px}
+.wpn .body{flex:1;min-width:0}
+.wpn .row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wpn .nm{font-size:12.5px;font-weight:900;letter-spacing:.08em}
+.wpn .pr{font-size:11px;font-weight:800;color:#ffd75e;white-space:nowrap}
+.wpn .pr.have{color:#8fd6a0}
+.wpn .vb{font-size:10px;color:#ffd75e;font-weight:700;letter-spacing:.03em;margin-top:2px}
+.wpn .ds{font-size:10.5px;color:#8d93a6;line-height:1.5;margin-top:3px}
+.wpn .sk{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+.wpn .sk span{font-size:8.5px;letter-spacing:.08em;font-weight:800;padding:2px 6px;
+  border-radius:3px;background:rgba(255,255,255,.07);color:#8d93a6;border:1px solid rgba(255,255,255,.1)}
+.wpn .sk span.got{background:rgba(110,184,122,.16);color:#8fd6a0;border-color:rgba(110,184,122,.35)}
+#hWeapon{color:#7fd1ff;font-size:12px}
+
+/* ---------------- ruin + sabotage jobs ---------------- */
+.stat.ruin{flex-direction:column;align-items:flex-start;gap:0}
+.stat.ruin .v{font-size:19px;color:#ff8a5c;line-height:1}
+.stat.ruin .tier{font-size:8px;letter-spacing:.14em;color:#ffb08a;font-weight:800;margin-top:2px}
+/* The side jobs used to sit top-RIGHT at max-width 46%, i.e. directly under the
+   swap / grab / hit buttons, permanently half-unreadable. All readable text now
+   shares one left column; the right third of the screen belongs to the thumb. */
+.side-col{position:absolute;left:calc(12px + var(--sa-l));top:calc(108px + var(--sa-t));
+  display:flex;flex-direction:column;gap:5px;pointer-events:none;width:214px}
+.jobs{display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}
+.job{background:rgba(10,11,14,.62);border-left:2px solid rgba(255,215,94,.5);
+  padding:4px 8px;border-radius:0 4px 4px 0;backdrop-filter:blur(3px);text-align:left}
+.job b{display:block;font-size:8.5px;letter-spacing:.1em;color:#ffd75e;font-weight:900}
+.job span{font-size:8.5px;color:#9aa1b5;line-height:1.4}
+.job.more{border-left-color:rgba(255,255,255,.18);color:#6d7386;font:800 8px/1 system-ui;
+  letter-spacing:.14em;padding:3px 8px}
+.job.done{border-left-color:#6eb87a;opacity:.6}
+.job.done b{color:#8fd6a0;text-decoration:line-through}
+.rank i{display:block;font-style:normal;font-size:10px;color:#8d93a6;letter-spacing:.04em;margin-top:5px}
+.ladder{font-size:9px;letter-spacing:.2em;color:#8d93a6;margin-bottom:6px}
+.ladder b{color:#7fd1ff;margin-left:6px;letter-spacing:.08em}
+
+.tb-swap{right:96px;bottom:150px;width:50px;height:50px;
+  background:rgba(255,215,94,.14);border-color:rgba(255,215,94,.42);color:#ffd75e}
+
+/* ---------------- dialogue ---------------- */
+.dlg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+  width:min(640px,88%);background:rgba(8,10,16,.92);border:1px solid rgba(255,255,255,.14);
+  border-radius:10px;padding:12px 16px 14px;pointer-events:auto;backdrop-filter:blur(6px);
+  box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.dlg-who{font-size:9px;letter-spacing:.2em;font-weight:900;color:#ffd75e;margin-bottom:5px;min-height:11px}
+.dlg-text{font-size:14px;line-height:1.5;color:#e8eaf0;font-weight:600}
+.dlg-next{position:absolute;right:12px;bottom:6px;font-size:8px;letter-spacing:.2em;
+  color:#5e6478;font-weight:800;animation:blink 1.3s infinite}
+@keyframes blink{0%,60%{opacity:.85}80%,100%{opacity:.25}}
+.choices{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);
+  width:min(640px,88%);display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+.choices button{background:rgba(18,22,34,.95);border:1px solid rgba(255,215,94,.35);
+  color:#e8eaf0;border-radius:8px;padding:11px 14px;font:600 13px/1.35 system-ui;
+  text-align:left;cursor:pointer}
+.choices button:active{background:rgba(255,215,94,.16)}
+
+/* During a scene the HUD is noise — you have not started work yet. */
+#hud.scene .hud-top, #hud.scene .jobs, #hud.scene .chain-wrap, #hud.scene .event-bar,
+#hud.scene .msn-hud, #hud.scene .combo-wrap{
+  opacity:0;pointer-events:none;transition:opacity .3s}
+#hud.scene .toast{opacity:0}
+/* #touch is a sibling of #hud, so `#hud.scene` never reached it and the swap
+   and grab buttons drew straight over the dialogue answers. Same class, driven
+   from the same place. */
+#touch.scene{opacity:0;pointer-events:none;transition:opacity .3s}
+#touch.scene *{pointer-events:none !important}
+
+.skip{position:absolute;right:calc(12px + var(--sa-r));top:calc(12px + var(--sa-t));pointer-events:auto;z-index:30;
+  background:rgba(10,11,14,.7);border:1px solid rgba(255,255,255,.2);color:#c6ccdd;
+  border-radius:6px;padding:7px 12px;font:800 9px/1 system-ui;letter-spacing:.14em;cursor:pointer}
+
+/* ---------------- combo counter ---------------- */
+/* The combo is YOUR feedback, not the room's, so it joins the left column with
+   the other things about you rather than competing with the chain for the
+   middle. Smaller too: it was 34px, which is headline size for a number that
+   changes five times a second. */
+/* NOT UNDER THE THUMB EITHER. Moving this out of the centre put it inside
+   #stickZone, which covers the left 45% and the bottom 62% — elementFromPoint
+   returned the stick at all four corners of it, so it was 100% covered on a
+   phone. It sits above the stick zone now, under the jobs column, which is the
+   one strip of the left side no thumb occupies. */
+/* #stickZone is the left 45% and the bottom 62% — nearly the whole left side
+   below the stats — so "out of the centre, to the left" put this straight under
+   the thumb. It is display-only and takes no taps, but the stick's 112px ring
+   draws over it the moment a thumb lands. The one strip clear of both the stick
+   and the action buttons is the RIGHT side between END SHIFT and the pad. */
+.combo-wrap{position:absolute;right:calc(14px + var(--sa-r));top:calc(96px + var(--sa-t));
+  left:auto;bottom:auto;text-align:right;opacity:0;transition:opacity .12s;pointer-events:none}
+.combo-wrap.on{opacity:1}
+.combo-n{font-size:22px;font-weight:900;color:#7fd1ff;letter-spacing:.02em;
+  text-shadow:0 2px 0 #14405e,0 0 20px rgba(127,209,255,.45)}
+.combo-bar{width:64px;height:3px;background:rgba(255,255,255,.16);border-radius:2px;
+  margin:3px 0 0 auto;overflow:hidden}
+.combo-bar i{display:block;height:100%;background:#7fd1ff}
+/* Shown only until you have clearly learned the moves — after that it is text
+   parked over the middle of the screen, which is where the fight is. */
+.combo-hint{margin-top:5px;font-size:7.5px;letter-spacing:.1em;color:#7d8397;font-weight:800;
+  max-width:132px;margin-left:auto}
+#hud.veteran .combo-hint{display:none}
+
+.msn-hud .g:before{content:'\25CB';margin-right:5px;color:#5e6478}
+.msn-hud .g.ok:before{content:'\25CF';color:#6eb87a}
+
+.tb-use{right:150px;bottom:26px;width:56px;height:56px;
+  background:rgba(140,220,160,.14);border-color:rgba(140,220,160,.42);color:#8fd6a0}
+
+/* the lift call button -- only ever visible at the doors */
+/* Nudged right and up: its left edge sat inside #stickZone, so tapping the
+   first 46px of OPEN THE LIFT started the joystick instead. */
+.lift-btn{position:absolute;left:56%;bottom:calc(38% + var(--sa-b));transform:translateX(-50%);
+  pointer-events:auto;z-index:12;
+  background:rgba(255,215,94,.92);color:#1a1204;border:0;border-radius:9px;
+  padding:12px 20px;font:900 12px/1 system-ui;letter-spacing:.12em;cursor:pointer;
+  box-shadow:0 6px 20px rgba(0,0,0,.5);animation:liftPulse 1.6s infinite}
+/* The pulse never settles, which makes an automated tap wait for stability and
+   time out. It is decoration, so it stops for anything that does not want it. */
+@media (prefers-reduced-motion: reduce){ .lift-btn{animation:none} }
+@keyframes liftPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
+
+.msn .hint{font-size:9.5px;color:#ffd75e;line-height:1.5;margin-top:5px;opacity:.85}
+.msn-hud .hint2{font-size:8.5px;color:#8d93a6;line-height:1.5;margin:2px 0 5px;max-width:230px}
+
+/* An explicit way to force fullscreen, for browsers that ignore the automatic
+   request or hand it back when the address bar reappears. */
+.fs-btn{position:absolute;left:calc(12px + var(--sa-l));top:calc(12px + var(--sa-t));z-index:40;
+  pointer-events:auto;background:rgba(10,11,14,.7);border:1px solid rgba(255,255,255,.2);
+  color:#c6ccdd;border-radius:6px;padding:7px 10px;font:800 9px/1 system-ui;letter-spacing:.12em;
+  cursor:pointer}
+
+/* the 3 o'clock clock */
+.clock{position:absolute;left:50%;top:calc(8px + var(--sa-t));transform:translateX(-50%);
+  background:rgba(10,11,14,.72);border:1px solid rgba(255,255,255,.16);border-radius:6px;
+  padding:5px 14px 6px;text-align:center;backdrop-filter:blur(4px);pointer-events:none}
+.clock b{display:block;font:900 17px/1 system-ui;letter-spacing:.04em;color:#e8eaf0;
+  font-variant-numeric:tabular-nums}
+.clock span{font-size:7.5px;letter-spacing:.16em;color:#8d93a6;font-weight:800}
+.clock.late b{color:#ffd75e}
+.clock.urgent b{color:#ff7b7b;animation:tick 1s infinite}
+@keyframes tick{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* your own health */
+.hpbar{width:132px;height:7px;border-radius:4px;background:rgba(10,11,14,.7);
+  border:1px solid rgba(255,255,255,.18);overflow:hidden;margin-bottom:5px}
+.hpbar i{display:block;height:100%;width:100%;background:#8fd6a0;transition:width .15s,background .3s}
+
+/* ---------------- THE LIFT PANEL ----------------
+   The one first-person moment in the game. The camera is your eyes, the plate
+   is on the wall in front of you, and your hand comes in from the bottom right
+   to press a floor — which is why the hand is drawn OVER the plate and tilted:
+   an arm reaching past your own shoulder, not a cursor. */
+.lift-panel{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;pointer-events:auto;
+  background:radial-gradient(120% 90% at 50% 40%,rgba(30,28,24,.93),rgba(8,9,12,.97))}
+.lp-wall{position:relative;width:min(300px,74vw,calc(52vh - 30px));
+  background:linear-gradient(160deg,#3a3a40,#25262b 60%,#1d1e22);
+  border:1px solid rgba(255,255,255,.12);border-radius:14px;
+  padding:14px 14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.65),
+  inset 0 1px 0 rgba(255,255,255,.16)}
+.lp-plate{background:linear-gradient(150deg,#4a4b52,#303138);border-radius:10px;
+  padding:12px 12px 10px;border:1px solid rgba(0,0,0,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.lp-readout{background:#0d1410;border:1px solid rgba(0,0,0,.6);border-radius:5px;
+  padding:5px 9px;margin-bottom:11px;display:flex;align-items:baseline;gap:9px;
+  box-shadow:inset 0 0 14px rgba(120,255,150,.10)}
+.lp-readout b{font:900 clamp(14px,4.6vh,21px)/1 ui-monospace,monospace;color:#8dffb0;
+  text-shadow:0 0 10px rgba(120,255,150,.65);letter-spacing:.04em}
+.lp-readout span{font:800 8.5px/1 system-ui;letter-spacing:.16em;color:#5f8f72}
+.lp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.lp-btn{position:relative;aspect-ratio:1;border-radius:50%;cursor:pointer;
+  font-size:clamp(11px,3.2vh,15px);
+  background:radial-gradient(circle at 36% 30%,#5c5e67,#33343b);
+  border:1px solid rgba(0,0,0,.55);color:#e8eaf0;
+  font:900 15px/1 ui-monospace,monospace;
+  box-shadow:0 2px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22);
+  display:flex;align-items:center;justify-content:center;transition:transform .06s}
+.lp-btn small{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);
+  font:800 6.5px/1 system-ui;letter-spacing:.1em;color:#8d93a6;white-space:nowrap}
+.lp-btn.here{background:radial-gradient(circle at 36% 30%,#ffe89a,#e0a93a);color:#3a2a05;
+  box-shadow:0 0 16px rgba(255,215,94,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.lp-btn.locked{opacity:.42;cursor:not-allowed}
+.lp-btn.locked:after{content:'🔒';position:absolute;font-size:8px;
+  left:50%;transform:translateX(-50%);bottom:14%;filter:grayscale(1);opacity:.75}
+.lp-btn:active:not(.locked){transform:translateY(2px);box-shadow:none}
+.lp-brand{margin-top:18px;text-align:center;font:800 6.5px/1 system-ui;
+  letter-spacing:.34em;color:#6b6d78}
+/* the hand: only a silhouette, because a detailed hand at this size reads as a
+   glove lying on the buttons */
+.lp-hand{position:absolute;right:-14%;bottom:-30%;width:30%;height:46%;
+  pointer-events:none;transform-origin:80% 100%;transform:rotate(-14deg);
+  transition:transform .11s cubic-bezier(.3,1.5,.5,1);
+  background:linear-gradient(150deg,#d9a883,#b9835f);
+  border-radius:46% 54% 30% 40%/62% 58% 34% 38%;
+  box-shadow:-6px -6px 22px rgba(0,0,0,.45)}
+.lp-hand:before{content:'';position:absolute;left:14%;top:-16%;width:26%;height:44%;
+  background:linear-gradient(160deg,#e2b58f,#c08a63);border-radius:46% 46% 30% 30%;
+  box-shadow:-3px -2px 8px rgba(0,0,0,.3)}
+.lp-hand.press{transform:rotate(-14deg) translate(-6%,-9%) scale(1.03)}
+/* A landscape phone is ~390px tall. Three rows of buttons plus a readout plus
+   STEP OUT does not fit at desktop sizing, so short viewports get a THREE-wide
+   grid — two rows instead of three — and a tighter plate. */
+@media (max-height:460px){
+  .lift-panel{gap:6px}
+  .lp-wall{width:min(300px,62vw);padding:8px 10px 10px}
+  .lp-plate{padding:8px 9px 7px}
+  .lp-readout{margin-bottom:7px;padding:3px 7px}
+  .lp-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .lp-btn small{bottom:-11px;font-size:5.5px}
+  .lp-brand{margin-top:17px;font-size:5.5px;letter-spacing:.2em}
+  .lp-hand{width:24%;height:38%;right:-10%;bottom:-24%}
+}
+
+/* Drawn icons replace the inline SVGs. They carry their own colour and outline,
+   so the button ring underneath is just a target — no tint, no stroke. */
+#btnPad .tb img{width:66%;height:66%;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+#btnPad .tb-hit img{width:72%;height:72%}
+#btnPad .tb-swap img{width:58%;height:58%}
+
+/* ---------------- LANDSCAPE MENUS ----------------
+   A landscape phone is ~390px tall and the title screen is a stacked column:
+   three intro lines, a two-line logo, a tagline, a version, four buttons, a
+   link and a paragraph. It did not fit, so MISSIONS and FREE ROAM sat below
+   the fold and the first thing the game asked you to do was scroll.
+   Short viewports get two columns instead: the identity on the left, the
+   things you can press on the right. */
+@media (max-height: 500px) {
+  .screen-inner{max-height:100vh;overflow-y:auto}
+  /* ONE COLUMN, HARD LEFT. This used to be two — identity left, buttons
+     right — which put the buttons over the top of him at his desk. */
+  #title .screen-inner{display:block;max-width:min(430px,50vw);
+    margin:auto auto auto 0;padding:10px 18px;overflow:hidden}
+  #title .intro, #title h1, #title .tag, #title .build{margin:0}
+  #title h1{font-size:clamp(30px,7.6vh,52px);line-height:.94;margin:4px 0}
+  #title .intro p{font-size:9px;margin:1px 0}
+  #title .tag{font-size:9.5px}
+  #title .build{font-size:8px;margin-top:4px}
+  #title .big-btn, #title .ghost-btn{margin:8px 0 0;padding:11px 14px;font-size:12.5px;
+    width:auto;min-width:min(280px,44vw)}
+  #title .note{display:none}
+  #title a.ghost-btn{display:block}
+
+  /* the creator is a row too: the man on the left, his name and the button
+     on the right, with nothing that needs scrolling to reach */
+  #create .screen-inner{padding:8px 14px}
+  #create h2{font-size:14px;margin:2px 0 6px}
+  #create .create-top{gap:14px}
+  #create #preview{width:96px;height:auto}
+  #create .note{display:none}
+  #create .big-btn{margin-top:6px;padding:10px;font-size:13px}
+}
+
+/* ---------------- TITLE ART ----------------
+   The aftermath: him with his feet on the desk, two colleagues face down, the
+   office wrecked around them. It is the whole pitch in one picture, which the
+   words underneath were doing badly.
+   The left third is deliberately darkened by the scrim below, because that is
+   where the logo and the buttons sit and art behind text is only ever a
+   readability problem. */
+#title{background:#0a0b0e}
+#title::before{content:'';position:absolute;inset:0;z-index:0;
+  background:url('../assets/bg/title.jpg') center/cover no-repeat;
+  opacity:.85}
+#title::after{content:'';position:absolute;inset:0;z-index:0;
+  background:linear-gradient(90deg,rgba(8,9,13,.95) 0%,rgba(8,9,13,.90) 30%,
+    rgba(8,9,13,.55) 50%,rgba(8,9,13,.10) 74%,rgba(8,9,13,.02) 100%)}
+
+/* THE WORDS LIVE IN THE DARK HALF.
+   The art puts him at his desk on the RIGHT, so the copy was sitting on top of
+   the one thing worth looking at. Everything moves into the left band the scrim
+   already darkens, and goes left-aligned: centred text over a picture reads as
+   a caption, ranged left it reads as a title. */
+#title .screen-inner{max-width:min(430px,52vw);margin:auto auto auto 0;text-align:left}
+#title .intro p{text-align:left;margin:0 0 3px}
+#title h1{margin:10px 0 8px}
+#title .tag{margin-bottom:12px}
+#title .build{margin-bottom:14px}
+#title .note{text-align:left;max-width:34ch}
+#title .big-btn,#title .ghost-btn{width:auto;min-width:min(300px,46vw);text-align:center}
+#title .screen-inner{position:relative;z-index:1}
+#title h1{text-shadow:0 3px 18px rgba(0,0,0,.9)}
+#title .tag{text-shadow:0 2px 10px rgba(0,0,0,.9)}
+
+/* ---------------- loading ---------------- */
+#loading{z-index:60;background:#12141b}
+#loading .screen-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:18px;margin:auto}
+.load-h1{font-size:clamp(30px,7vw,58px);line-height:.92;letter-spacing:.04em;font-weight:900;
+  text-align:center;margin:0;color:#e8eaf0}
+.load-bar{width:min(320px,62vw);height:5px;border-radius:99px;background:rgba(255,255,255,.10);
+  overflow:hidden}
+.load-bar i{display:block;height:100%;width:0%;border-radius:99px;background:#ffd75e;
+  transition:width .28s ease}
+.load-note{margin:0;font-size:10px;letter-spacing:.20em;font-weight:800;color:#7a8296;
+  text-transform:uppercase}

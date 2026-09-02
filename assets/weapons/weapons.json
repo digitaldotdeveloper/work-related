@@ -1,0 +1,40 @@
+{
+ "_comment": "Sprites are handle-left, business-end-right; the game rotates about the grip.",
+ "weapons": {
+  "hammer": {
+   "w": 44,
+   "h": 20,
+   "ss": 2,
+   "gripX": 5,
+   "gripY": 9
+  },
+  "stapler": {
+   "w": 28,
+   "h": 8,
+   "ss": 2,
+   "gripX": 3,
+   "gripY": 3
+  },
+  "pan": {
+   "w": 54,
+   "h": 10,
+   "ss": 2,
+   "gripX": 6,
+   "gripY": 2
+  },
+  "rocketchair": {
+   "w": 68,
+   "h": 19,
+   "ss": 2,
+   "gripX": 8,
+   "gripY": 16
+  },
+  "keyboard": {
+   "w": 44,
+   "h": 9,
+   "ss": 2,
+   "gripX": 5,
+   "gripY": 4
+  }
+ }
+}

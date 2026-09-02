@@ -1,0 +1,128 @@
+{
+ "_comment": "Written by tools/cutout.py. Every frame shares one crop and one scale, so groundY and centreX are constants, not per-frame values.",
+ "frameW": 140,
+ "frameH": 136,
+ "groundY": 133.3,
+ "centreX": 54.7,
+ "standingH": 124,
+ "poses": [
+  "c1-hit",
+  "c1-wind",
+  "c2-hit",
+  "c2-wind",
+  "down",
+  "getup",
+  "hurt",
+  "idle",
+  "idle2",
+  "run-1",
+  "run-2",
+  "run-3",
+  "run-4",
+  "sprayed"
+ ],
+ "poseBottom": {
+  "c1-hit": 133.3,
+  "c1-wind": 133.3,
+  "c2-hit": 133.8,
+  "c2-wind": 133.3,
+  "down": 120.3,
+  "getup": 131.7,
+  "hurt": 133.8,
+  "idle": 133.3,
+  "idle2": 133.3,
+  "run-1": 133.3,
+  "run-2": 133.3,
+  "run-3": 133.3,
+  "run-4": 133.3,
+  "sprayed": 133.3
+ },
+ "poseTop": {
+  "c1-hit": 7.7,
+  "c1-wind": 7.9,
+  "c2-hit": 24.6,
+  "c2-wind": 2.1,
+  "down": 77.2,
+  "getup": 21.2,
+  "hurt": 7.9,
+  "idle": 9.3,
+  "idle2": 8.5,
+  "run-1": 7.9,
+  "run-2": 7.7,
+  "run-3": 7.9,
+  "run-4": 7.9,
+  "sprayed": 7.4
+ },
+ "heads": {
+  "c1-hit": [
+   67.0,
+   27.0,
+   13.0
+  ],
+  "c1-wind": [
+   68.0,
+   27.5,
+   13.0
+  ],
+  "c2-hit": [
+   94.5,
+   43.0,
+   13.0
+  ],
+  "c2-wind": [
+   56.5,
+   9.5,
+   13.0
+  ],
+  "down": [
+   64.5,
+   109.0,
+   13.0
+  ],
+  "getup": [
+   97.5,
+   44.0,
+   13.0
+  ],
+  "hurt": [
+   78.5,
+   29.5,
+   13.0
+  ],
+  "idle": [
+   68.5,
+   27.5,
+   13.0
+  ],
+  "idle2": [
+   68.0,
+   26.5,
+   13.0
+  ],
+  "run-1": [
+   67.5,
+   27.0,
+   13.0
+  ],
+  "run-2": [
+   67.0,
+   27.0,
+   13.0
+  ],
+  "run-3": [
+   67.5,
+   26.5,
+   13.0
+  ],
+  "run-4": [
+   67.5,
+   26.5,
+   13.0
+  ],
+  "sprayed": [
+   55.5,
+   22.5,
+   13.0
+  ]
+ }
+}

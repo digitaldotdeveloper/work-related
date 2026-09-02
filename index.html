@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#12141a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Work Related</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%92%BC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/game.css?v=0.6.0">
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hpbar"><i id="hpFill"></i></div>
+        <div class="stat ruin"><span class="k">RUIN</span><span class="v" id="hRuin">0</span><span class="tier" id="hRuinTier">A NORMAL DAY</span></div>
+        <!-- Four separate stat plates were four things to read mid-fight. RUIN
+             is the score and stays big; the rest is reference, so it is one
+             quiet line. The full breakdown is on the shift report. -->
+        <div class="stat-min">
+          <span><b id="hCoins">0</b> coins</span>
+          <span id="hWeapon">FISTS</span>
+          <span id="hDamage">$0</span>
+          <span><b id="hProd">0%</b> prod</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="anger">
+          <div class="anger-label">BOSS ANGER <b id="hAngerStage">FRIENDLY</b></div>
+          <div class="anger-bar"><i id="hAngerFill"></i></div>
+        </div>
+        <button id="btnEnd" class="ghost-btn">END SHIFT</button>
+      </div>
+    </div>
+
+    <div id="chainWrap" class="chain-wrap">
+      <div id="chainX" class="chain-x">CHAOS &times;0</div>
+      <div id="chainBar" class="chain-bar"><i></i></div>
+    </div>
+
+    <div id="clock" class="clock hidden"><b id="clockT">9:00 AM</b><span id="clockNote">until the meeting</span></div>
+    <div id="comboWrap" class="combo-wrap">
+      <div class="combo-n" id="comboN">&times;1</div>
+      <div class="combo-bar" id="comboBar"><i></i></div>
+      <div class="combo-hint">UP uppercut &middot; DOWN hook &middot; BACK spin</div>
+    </div>
+    <button id="btnLift" class="lift-btn hidden">&#9650;&nbsp; OPEN THE LIFT</button>
+
+    <!-- THE LIFT PANEL. Stepping into the lift is the only first-person moment
+         in the game: the camera is your eyes, the panel is on the wall, and
+         your hand comes in from the bottom right to press a floor. -->
+    <div id="liftPanel" class="lift-panel hidden">
+      <div class="lp-wall">
+        <div class="lp-plate">
+          <div class="lp-readout"><b id="lpFloor">12</b><span id="lpName">OPERATIONS</span></div>
+          <div class="lp-grid" id="lpGrid"></div>
+          <div class="lp-brand">VANTIX SOLUTIONS</div>
+        </div>
+        <div class="lp-hand" id="lpHand" aria-hidden="true"></div>
+      </div>
+      <button id="lpClose" class="ghost-btn">STEP OUT</button>
+    </div>
+    <div class="side-col">
+      <div id="jobs" class="jobs"></div>
+    </div>
+    <div id="eventBar" class="event-bar hidden">
+      <div id="eventName">EVENT</div>
+      <div class="event-fill"><i id="eventFill"></i></div>
+    </div>
+    <div id="boost" class="boost hidden">&#9749; COFFEE BOOST</div>
+    <button id="btnFS" class="fs-btn">&#9974; FULL SCREEN</button>
+    <div id="toast" class="toast"></div>
+    <div id="dlg" class="dlg hidden">
+      <div class="dlg-who" id="dlgWho"></div>
+      <div class="dlg-text" id="dlgText"></div>
+      <div class="dlg-next">TAP</div>
+    </div>
+    <div id="choices" class="choices hidden"></div>
+    <button id="btnSkip" class="skip hidden">SKIP &rsaquo;&rsaquo;</button>
+  </div>
+
+  <!-- ================= TOUCH CONTROLS ================= -->
+  <div id="touch" class="hidden">
+    <div id="stickZone"><div id="stickBase"><div id="stickNub"></div></div></div>
+    <div id="btnPad">
+      <!-- Drawn icons, not stroke pictograms. A thin-line fist and a thin-line
+           hand are the same shape at thumb size on a phone; these have their own
+           silhouettes, which is the only thing that separates them in a fight. -->
+      <button class="tb tb-dodge" data-btn="dodge" aria-label="Dodge">
+        <img src="assets/ui/btn-dodge.png" alt=""></button>
+      <button class="tb tb-grab"  data-btn="grab" aria-label="Grab">
+        <img src="assets/ui/btn-grab.png" alt=""></button>
+      <button class="tb tb-jump"  data-btn="jump" aria-label="Jump">
+        <img src="assets/ui/btn-jump.png" alt=""></button>
+      <button class="tb tb-hit"   data-btn="hit" aria-label="Hit">
+        <img src="assets/ui/btn-hit.png" alt=""></button>
+      <button class="tb tb-use"   data-btn="use" aria-label="Use">
+        <img src="assets/ui/btn-use.png" alt=""></button>
+      <button class="tb tb-swap"  id="btnSwap" aria-label="Switch weapon">
+        <img src="assets/ui/btn-swap.png" alt=""></button>
+    </div>
+  </div>
+
+  <!-- ================= LOADING ================= -->
+  <!-- Four loaders used to run fire-and-forget while the game was already
+       playable, so the office assembled itself around you: greybox first, then
+       props, then the cast, then the player. This holds the door shut until
+       what the first frame draws has actually arrived. -->
+  <div id="loading" class="screen">
+    <div class="screen-inner">
+      <h1 class="load-h1">WORK<br>RELATED</h1>
+      <div class="load-bar"><i id="loadFill"></i></div>
+      <p class="load-note" id="loadNote">CLOCKING IN&hellip;</p>
+    </div>
+  </div>
+
+  <!-- ================= TITLE ================= -->
+  <div id="title" class="screen">
+    <div class="screen-inner">
+      <div class="intro">
+        <p class="pre l1">LIFE IS EXPENSIVE.</p>
+        <p class="pre l2">YOU NEED MONEY.</p>
+        <p class="pre l3">YOU NEED A JOB.</p>
+      </div>
+      <h1>WORK<br>RELATED</h1>
+      <p class="tag">HATE YOUR JOB? BECOME THE WORST EMPLOYEE.</p>
+      <div class="build">EARLY BUILD <span id="verTag"></span></div>
+      <button id="btnFree" class="ghost-btn wide">FREE ROAM &mdash; just ruin the place</button>
+      <button id="btnShop" class="ghost-btn wide">SUPPLY CUPBOARD</button>
+      <button id="btnHelp" class="ghost-btn wide">HOW TO PLAY</button>
+      <p class="note">An early build. Combat, physics and the chaos chain are in;
+      the building, the cast and the animation are being filled in.</p>
+    </div>
+  </div>
+
+
+  <!-- ================= CHARACTER CREATION ================= -->
+  <div id="create" class="screen hidden">
+    <div class="screen-inner create-inner">
+      <h2>YOUR EMPLOYEE</h2>
+
+      <div class="create-top">
+        <canvas id="preview" width="260" height="300"></canvas>
+        <div class="profile">
+          <label class="namefield">
+            <span>NAME</span>
+            <input id="cName" maxlength="12" value="FIRASS" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="prow"><span>POSITION</span><b>Unemployed</b></div>
+          <div class="prow"><span>SALARY</span><b>$0</b></div>
+          <div class="prow"><span>CAREER EARNINGS</span><b>$0</b></div>
+          <div class="prow"><span>PRODUCTIVITY</span><b>0%</b></div>
+          <button id="btnRandom" class="ghost-btn wide">RANDOMISE</button>
+        </div>
+      </div>
+
+      <div id="optionRows"></div>
+
+      <button id="btnHired" class="big-btn">START MONDAY</button>
+      <p class="note">He is <b>41 hand-drawn frames</b> &mdash; whole figures, not
+      assembled parts. Skin and shirt colour are applied on top, so you get the
+      range without the character falling apart at the joints.</p>
+    </div>
+  </div>
+
+
+  <!-- ================= SHOP ================= -->
+  <div id="shop" class="screen hidden">
+    <div class="screen-inner shop-inner">
+      <h2>SUPPLY CUPBOARD</h2>
+      <div class="bank">BANK <b id="shopBank">0</b></div>
+      <div id="shopList"></div>
+      <button id="btnShopBack" class="big-btn">BACK</button>
+      <p class="note">Weapons are bought. <b>Skills are earned</b> &mdash; each one
+      has a challenge, and some of them won&rsquo;t tell you what it is.</p>
+    </div>
+  </div>
+
+  <!-- ================= HELP ================= -->
+  <div id="help" class="screen hidden">
+    <div class="screen-inner">
+      <h2>HOW TO PLAY</h2>
+      <div class="keys">
+        <div><b>MOVE</b><span>A / D &nbsp;or&nbsp; &larr; &rarr; &nbsp;|&nbsp; left thumb</span></div>
+        <div><b>JUMP</b><span>W / SPACE &nbsp;|&nbsp; JUMP</span></div>
+        <div><b>LIGHT HIT</b><span>J &nbsp;|&nbsp; tap HIT</span></div>
+        <div><b>HEAVY HIT</b><span>K &nbsp;|&nbsp; hold HIT</span></div>
+        <div><b>DODGE</b><span>SHIFT &nbsp;|&nbsp; DODGE &mdash; brief invulnerability</span></div>
+        <div><b>GRAB / THROW</b><span>L &nbsp;|&nbsp; GRAB &mdash; pick a thing up, press again to launch it</span></div>
+        <div><b>SWING IT</b><span>hit while holding &mdash; more reach, far more knockback</span></div>
+        <div><b>ANNOY</b><span>GRAB next to a coworker &mdash; pester them, no damage needed</span></div>
+        <div><b>INTERACT</b><span>walk into the coffee machine</span></div>
+      </div>
+      <h3>THE POINT</h3>
+      <p>Hit something hard enough and it becomes <b>chaotic</b>. If it then hits
+      something else, the chain continues. Coffee &rarr; monitor &rarr; printer &rarr;
+      papers &rarr; coworker &rarr; boss. Longer chain, bigger multiplier.</p>
+      <p>Productivity going <i>down</i> is the win condition. Fill the boss's anger
+      bar to trigger the fight.</p>
+      <p><b>Wrecking the place is optional.</b> Walking past things does not break
+      them &mdash; you have to actually hit, throw or chain them. Coast through a
+      whole shift doing nothing and you get paid for that too, under a different
+      rank.</p>
+      <h3>THE OFFICE</h3>
+      <p>Five rooms &mdash; reception, open plan, break room, meeting room and
+      the boss's office. Walk through the doorways. Every room has people in it
+      and people can be <b>pestered</b>: stand next to someone and press GRAB.
+      It costs the company real productivity and winds the boss up, and it breaks
+      absolutely nothing.</p>
+      <h3>EVENTS</h3>
+      <p>The shift interrupts itself. <b>HR INSPECTION</b> pays you to stand
+      perfectly still. <b>FIRE DRILL</b> means nobody is watching. <b>BIG CLIENT</b>
+      makes every bit of chaos cost double. A <b>BUDGET CUT</b> turns half the
+      lights off.</p>
+      <button id="btnHelpBack" class="big-btn">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- ================= SHIFT REPORT ================= -->
+  <div id="report" class="screen hidden">
+    <div class="screen-inner">
+      <h2>SHIFT REPORT</h2>
+      <div class="rows" id="reportRows"></div>
+      <div class="rank">THE DAY YOU CAUSED<br><b id="reportRank">&mdash;</b><i id="reportNote"></i></div>
+      <div class="ladder">POSITION <b id="reportRankRow">INTERN</b></div>
+      <button id="btnAgain" class="big-btn">ANOTHER SHIFT</button>
+      <button id="btnShopFromReport" class="ghost-btn wide">SUPPLY CUPBOARD</button>
+      <button id="btnShare" class="ghost-btn wide">COPY RESULT</button>
+      <!-- Every other screen in the game has a way back and this one did not,
+           so a finished shift could only lead to another shift. -->
+      <button id="btnHome" class="ghost-btn wide">MAIN MENU</button>
+    </div>
+  </div>
+
+  <!-- ================= ROTATE HINT ================= -->
+  <div id="rotate" class="hidden"><div>&#8635;<br>TURN YOUR PHONE SIDEWAYS</div></div>
+</div>
+
+<script type="module" src="js/main.js?v=0.6.0"></script>
+</body>
+</html>

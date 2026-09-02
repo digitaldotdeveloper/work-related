@@ -1,0 +1,125 @@
+{
+ "_comment": "Written by tools/cutout-world.py. Sizes are supersampled by `ss`; divide to get logical px.",
+ "props": {
+  "bin-broken": {
+   "w": 47,
+   "h": 29,
+   "ss": 2
+  },
+  "bin": {
+   "w": 41,
+   "h": 51,
+   "ss": 2
+  },
+  "cabinet": {
+   "w": 66,
+   "h": 87,
+   "ss": 2
+  },
+  "car-alt-broken": {
+   "w": 311,
+   "h": 102,
+   "ss": 2
+  },
+  "car-alt": {
+   "w": 311,
+   "h": 106,
+   "ss": 2
+  },
+  "car-broken": {
+   "w": 279,
+   "h": 122,
+   "ss": 2
+  },
+  "car": {
+   "w": 307,
+   "h": 122,
+   "ss": 2
+  },
+  "chair-broken": {
+   "w": 61,
+   "h": 27,
+   "ss": 2
+  },
+  "chair": {
+   "w": 49,
+   "h": 75,
+   "ss": 2
+  },
+  "coffee": {
+   "w": 51,
+   "h": 67,
+   "ss": 2
+  },
+  "cooler-broken": {
+   "w": 51,
+   "h": 54,
+   "ss": 2
+  },
+  "cooler": {
+   "w": 42,
+   "h": 103,
+   "ss": 2
+  },
+  "desk-alt": {
+   "w": 150,
+   "h": 94,
+   "ss": 2
+  },
+  "desk": {
+   "w": 208,
+   "h": 94,
+   "ss": 2
+  },
+  "extinguisher": {
+   "w": 30,
+   "h": 54,
+   "ss": 2
+  },
+  "monitor-broken": {
+   "w": 60,
+   "h": 47,
+   "ss": 2
+  },
+  "monitor": {
+   "w": 23,
+   "h": 47,
+   "ss": 2
+  },
+  "mug": {
+   "w": 21,
+   "h": 19,
+   "ss": 2
+  },
+  "phone": {
+   "w": 26,
+   "h": 18,
+   "ss": 2
+  },
+  "plant-broken": {
+   "w": 47,
+   "h": 26,
+   "ss": 2
+  },
+  "plant": {
+   "w": 47,
+   "h": 59,
+   "ss": 2
+  },
+  "printer-broken": {
+   "w": 66,
+   "h": 47,
+   "ss": 2
+  },
+  "printer": {
+   "w": 74,
+   "h": 47,
+   "ss": 2
+  },
+  "stack": {
+   "w": 35,
+   "h": 16,
+   "ss": 2
+  }
+ }
+}
