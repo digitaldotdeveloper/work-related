@@ -6,7 +6,11 @@
 # ---------------------------------------------------------------
 Game Script.txt
 Financial Plan.txt
-_CONTINUE-HERE.md
+# _CONTINUE-HERE.md is COMMITTED on purpose, unlike in the old repo. It is a
+# technical handover with no credentials in it — the only mention of a token
+# is where to find one — and it is far more use travelling with the repo than
+# sitting on one machine. The two spec docs below stay out: the financial
+# plan holds personal budget and banking notes, and Pages needs a PUBLIC repo.
 
 # scratch
 *.bak
