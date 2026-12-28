@@ -6,10 +6,10 @@
 //
 // Everything else in the game is a way of starting one of these.
 
-import { CHAOS, VIEW } from './config.js?v=0.6.2';
-import { FX } from './fx.js?v=0.6.2';
-import { SFX } from './audio.js?v=0.6.2';
-import { Music } from './music.js?v=0.6.2';
+import { CHAOS, VIEW } from './config.js?v=0.6.3';
+import { FX } from './fx.js?v=0.6.3';
+import { SFX } from './audio.js?v=0.6.3';
+import { Music } from './music.js?v=0.6.3';
 
 export class ChaosSystem {
   constructor(state) {

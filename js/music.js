@@ -1,4 +1,4 @@
-import { BUST } from './config.js?v=0.6.2';
+import { BUST } from './config.js?v=0.6.3';
 // MUSIC — the generated soundtrack, and the director that decides what plays.
 //
 // `audio.js` still synthesises every sound effect, and it still contains a
@@ -22,7 +22,7 @@ import { BUST } from './config.js?v=0.6.2';
 // underneath, and they swap. That is what makes walking between rooms feel like
 // one score rather than a playlist.
 
-import { SFX } from './audio.js?v=0.6.2';
+import { SFX } from './audio.js?v=0.6.3';
 
 const DIR = 'assets/audio/';
 

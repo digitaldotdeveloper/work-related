@@ -1,11 +1,11 @@
 // The office: props, coworkers, the boss, and the level layout.
 // Script section 10 — objects must interact physically, not decorate.
 
-import { Body } from './engine.js?v=0.6.2';
+import { Body } from './engine.js?v=0.6.3';
 import { FLOOR_Y, LEVEL_W, COL, ANGER_STAGES, ROOMS, FLOORS, FLOOR_ROOMS,
-         FLOOR_STAFF, SECURITY_TITLE, DOOR_W, DOOR_H, CUR } from './config.js?v=0.6.2';
-import { FX } from './fx.js?v=0.6.2';
-import { SFX } from './audio.js?v=0.6.2';
+         FLOOR_STAFF, SECURITY_TITLE, DOOR_W, DOOR_H, CUR } from './config.js?v=0.6.3';
+import { FX } from './fx.js?v=0.6.3';
+import { SFX } from './audio.js?v=0.6.3';
 
 // kind -> { w,h,mass,hp,value,label,color }
 export const PROPS = {
@@ -37,6 +37,8 @@ export function makeProp(kind, x, y) {
   if (d.mass >= 20) b.grabbable = false;   // you do not pick up a car
   return b;
 }
+
+const KO_TIME = 6;      // seconds on the carpet after a knockout
 
 export class Coworker extends Body {
   constructor(x, name) {
@@ -100,14 +102,20 @@ export class Coworker extends Body {
     if (this.mode === 'down') {
       this.downT -= dt;
       this.angle += this.va * dt * 0.3;
-      // KNOCKED OUT MEANS OUT. They used to get back up every time, so a
-      // colleague was never actually beaten — only briefly inconvenienced, and
-      // a floor of eight people never got any emptier however long you worked.
-      // Emptying someone's health puts them on the carpet for the rest of the
-      // shift. Being knocked DOWN is still temporary; being knocked OUT is not.
-      if (this.out) { this.vx *= 0.86; return; }
-      if (this.downT <= 0 && this.grounded) {
+      if (this.out) this.vx *= 0.86;
+      // The -1 is a way out for somebody who came to rest on top of something and
+      // never counts as grounded.
+      if (this.downT <= 0 && (this.grounded || this.downT < -1)) {
         this.angle = 0; this.va = 0;
+        // EVERYBODY REVIVES (the user's call). A knockout is a longer lie-down:
+        // they come round with full health and no grudge, so they are nobody's
+        // enemy until you hit them again.
+        if (this.out) {
+          this.out = false; this.downs = 0; this.rage = 0;
+          this.hp = this.maxHp;
+          this.mode = 'wander'; this.timer = 1;
+          return;
+        }
         // They get up. If they have taken enough, they get up ANGRY.
         if (this.rage >= 2) {
           this.fighting = true; this.mode = 'fight'; this.timer = 9;
@@ -295,7 +303,9 @@ export class Coworker extends Body {
   // their health; they only hit the floor when it runs out. One punch used to
   // flatten anybody, which made every fight one frame long.
   hit(s, dmg = 20, mine = true) {
-    if (this.mode === 'down') { this.downT = Math.max(this.downT, 0.6); return; }
+    // Punching a body on the floor does not hold it there. Each blow used to push
+    // the get-up back 0.6s, so if you kept swinging they never got up at all.
+    if (this.mode === 'down') return;
     // A swing already in flight LANDS. Interrupting it on every hit is what
     // made them harmless: you could stand in front of someone and cancel their
     // punch forever simply by punching faster, which is not a fight.
@@ -360,15 +370,21 @@ export class Coworker extends Body {
     // permanently-out colleague sat frozen in the hand-on-the-floor frame
     // forever, which is exactly how it was reported.
     //
-    // Being floored is temporary and being beaten is not, so it takes a second
-    // trip to the carpet. That also gives the "gets up angry" beat somewhere to
-    // happen, which it never had.
-    this.downs = (this.downs || 0) + 1;
+    // So the first trip to the carpet is short and they get up angry; the second
+    // is a knockout, KO_TIME seconds long, and then they revive.
+    // Only a fall from STANDING counts. Throwing someone already floored used
+    // to count as their second knockdown, so the first one kept them there.
+    const floored = this.mode === 'down';
+    if (!floored) this.downs = (this.downs || 0) + 1;
     if (this.downs >= 2) { this.out = true; this.fighting = false; }
     this.knockCd = 4.0;
-    const t = (this.fighting ? 0.75 : 1.1)
+    const t = this.out ? KO_TIME : (this.fighting ? 0.75 : 1.1)
       + Math.min(1.6, dmg / 38 * 1.6) + Math.random() * 0.3;
-    if (this.mode === 'down') { this.downT = Math.max(this.downT, t); return; }
+    if (floored) {
+      this.downT = Math.max(this.downT, t);
+      this.hp = Math.round(this.maxHp * 0.55);
+      return;
+    }
     this.mode = 'down';
     this.hurtT = 0.3;
     this.downT = t;

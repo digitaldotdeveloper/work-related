@@ -2,14 +2,14 @@
 // mostly about frame timing: startup / active / recover, buffered jumps,
 // coyote time, dodge i-frames, and a 3-hit light combo with a chain window.
 
-import { PLAYER, ATTACK, FLOOR_Y, SLAP, CARRY } from './config.js?v=0.6.2';
-import { Body, rectsOverlap } from './engine.js?v=0.6.2';
-import { FX } from './fx.js?v=0.6.2';
-import { IN } from './input.js?v=0.6.2';
-import { SFX } from './audio.js?v=0.6.2';
-import { WEAPONS, statsFor, propStats, propStyle, bump, hasSkill } from './weapons.js?v=0.6.2';
-import { Music } from './music.js?v=0.6.2';
-import { handAt, poseFor, castHeadAt } from './art.js?v=0.6.2';
+import { PLAYER, ATTACK, FLOOR_Y, SLAP, CARRY } from './config.js?v=0.6.3';
+import { Body, rectsOverlap } from './engine.js?v=0.6.3';
+import { FX } from './fx.js?v=0.6.3';
+import { IN } from './input.js?v=0.6.3';
+import { SFX } from './audio.js?v=0.6.3';
+import { WEAPONS, statsFor, propStats, propStyle, bump, hasSkill } from './weapons.js?v=0.6.3';
+import { Music } from './music.js?v=0.6.3';
+import { handAt, poseFor, castHeadAt } from './art.js?v=0.6.3';
 
 export class Player extends Body {
   constructor(x) {

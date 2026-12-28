@@ -33,6 +33,7 @@ runs by serving the folder.
 **Only the person you hit fights back** (v0.6.1, the user's call). One punch hits
 one person, debris and chain reactions make no enemies, and security watches from
 a distance until you hit them. Do not bring back the whole floor turning.
+**Knocked-out colleagues revive** after `KO_TIME` (6s), full health and calm.
 
 **The side missions were removed outright**, not hidden — the ladder, the run,
 the in-shift tracker and the 3 o'clock deadline are gone from the code.

@@ -10,9 +10,9 @@
 // inspected, and the whole thing has to survive being interrupted by a player
 // who mashes the screen.
 
-import { FLOOR_Y } from './config.js?v=0.6.2';
-import { SFX } from './audio.js?v=0.6.2';
-import { FX } from './fx.js?v=0.6.2';
+import { FLOOR_Y } from './config.js?v=0.6.3';
+import { SFX } from './audio.js?v=0.6.3';
+import { FX } from './fx.js?v=0.6.3';
 
 export const say = (who, text, ms) => ({ t: 'say', who, text, ms });
 export const walk = (who, x, ms) => ({ t: 'walk', who, x, ms });

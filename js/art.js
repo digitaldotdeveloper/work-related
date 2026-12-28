@@ -8,7 +8,7 @@
 // Sheets are expected as horizontal strips of equal frames; see assets/manifest.json
 // for the full list of slots the game will eventually ask for.
 
-import { COL, SLAP, BUST } from './config.js?v=0.6.2';
+import { COL, SLAP, BUST } from './config.js?v=0.6.3';
 
 export const ART = {
   sprites: {},          // key -> { img, frames, fw, fh, fps, anchorY }
@@ -718,11 +718,7 @@ export function npcPoseName(c, t) {
   // over half a second reads as the animation having frozen — reported as
   // exactly that: "the frame freezes with one hand on the floor". It is now a
   // quick push-up at the end of the knockdown rather than a pose they hold.
-  // Somebody who is OUT never plays `getup` — they are not getting up. Without
-  // this they lay there cycling into the push-up frame and holding it, which
-  // read as the animation freezing rather than as a body on the floor.
   if (c.mode === 'down') {
-    if (c.out) return 'down';
     return c.downT < 0.28 ? 'getup' : 'down';
   }
   if (c.sprayHold > 0) return 'sprayed';

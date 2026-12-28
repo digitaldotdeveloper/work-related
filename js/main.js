@@ -2,26 +2,26 @@
 
 import { VERSION, VIEW, FLOOR_Y, CEIL_Y, ROOF_Y, LEVEL_W, COL, COFFEE, RANKS, QUIET_RANKS,
          ATTACK, ROOMS, DOOR_W, DOOR_H, roomAt, FLOORS, CUR, ANGER,
-         UNLOCK_ALL, FREE_ROAM_ONLY } from './config.js?v=0.6.2';
-import { World } from './engine.js?v=0.6.2';
-import { FX } from './fx.js?v=0.6.2';
+         UNLOCK_ALL, FREE_ROAM_ONLY } from './config.js?v=0.6.3';
+import { World } from './engine.js?v=0.6.3';
+import { FX } from './fx.js?v=0.6.3';
 import { ART, SPRITES, WORLD, CAST, WEAPON_ART, FACES, poseFor, npcPoseName, bossPoseName,
-         drawWeapon, recolourSprites, drawHuman, drawProp, roundRect } from './art.js?v=0.6.2';
-import { SFX } from './audio.js?v=0.6.2';
-import { Music } from './music.js?v=0.6.2';
-import { EventSystem } from './events.js?v=0.6.2';
+         drawWeapon, recolourSprites, drawHuman, drawProp, roundRect } from './art.js?v=0.6.3';
+import { SFX } from './audio.js?v=0.6.3';
+import { Music } from './music.js?v=0.6.3';
+import { EventSystem } from './events.js?v=0.6.3';
 import { WEAPONS, SHOP_ORDER, loadCareer, saveCareer, defaultCareer,
-         bump, checkUnlocks, buy, hasSkill } from './weapons.js?v=0.6.2';
-import { Sabotage, RUIN, ruinTier, rankFor } from './sabotage.js?v=0.6.2';
-import { Story, introScene, HR_X } from './story.js?v=0.6.2';
-import { CHATTER, HURT, DOWNED, FIGHTBACK, BOSS_DOWN, pick } from './barks.js?v=0.6.2';
-import { DAYS, dayById, freshDay, interact, chaosPct } from './days.js?v=0.6.2';
-import { Coworker } from './office.js?v=0.6.2';
-import { IN, initInput, pollInput, resetInput } from './input.js?v=0.6.2';
-import { ChaosSystem } from './chaos.js?v=0.6.2';
-import { Player } from './player.js?v=0.6.2';
-import { buildOffice, angerStage } from './office.js?v=0.6.2';
-import { OPTIONS, defaultLook, randomLook, saveLook, loadLook, drawCharacter, drawPortrait, lookColours, lookOutfit, OUTFITS } from './character.js?v=0.6.2';
+         bump, checkUnlocks, buy, hasSkill } from './weapons.js?v=0.6.3';
+import { Sabotage, RUIN, ruinTier, rankFor } from './sabotage.js?v=0.6.3';
+import { Story, introScene, HR_X } from './story.js?v=0.6.3';
+import { CHATTER, HURT, DOWNED, FIGHTBACK, BOSS_DOWN, pick } from './barks.js?v=0.6.3';
+import { DAYS, dayById, freshDay, interact, chaosPct } from './days.js?v=0.6.3';
+import { Coworker } from './office.js?v=0.6.3';
+import { IN, initInput, pollInput, resetInput } from './input.js?v=0.6.3';
+import { ChaosSystem } from './chaos.js?v=0.6.3';
+import { Player } from './player.js?v=0.6.3';
+import { buildOffice, angerStage } from './office.js?v=0.6.3';
+import { OPTIONS, defaultLook, randomLook, saveLook, loadLook, drawCharacter, drawPortrait, lookColours, lookOutfit, OUTFITS } from './character.js?v=0.6.3';
 
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');

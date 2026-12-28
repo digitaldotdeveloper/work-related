@@ -14,7 +14,7 @@
 // Every layer checks ART first and falls back to greybox, so real sprites drop
 // in one piece at a time without touching gameplay.
 
-import { ART } from './art.js?v=0.6.2';
+import { ART } from './art.js?v=0.6.3';
 
 // ---------------------------------------------------------------
 // THE OPTIONS WE GIVE THE PLAYER

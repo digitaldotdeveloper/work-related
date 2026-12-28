@@ -473,7 +473,7 @@ const URL = process.env.URL || 'http://127.0.0.1:4320/';
     await new Promise(r => setTimeout(r, 340));
     const afterOne = c.hp;
     // TWO knockdowns, not one. Emptying someone's health floors them and they
-    // get back up angry; only the second flooring is permanent. A check that
+    // get back up angry; the second flooring is a knockout. A check that
     // slaps until hp hits zero and then asks "are they out?" is asking the
     // wrong question, and it kept the grab going against someone who was
     // already lying on the carpet and no longer held.
@@ -500,7 +500,13 @@ const URL = process.env.URL || 'http://127.0.0.1:4320/';
     }
     const modes = [];
     for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r, 250)); modes.push(c.mode); }
-    return { start, afterOne, wentOut, downs, hp: c.hp, mode: c.mode, held: !!c.held, holding: !!pl.holdingPerson, gotUp: modes.some(m => m !== 'down') };
+    // Then they REVIVE: down for the knockout, back up with full health, calm.
+    let revived = false;
+    for (let i = 0; i < 40 && !revived; i++) {
+      await new Promise(r => setTimeout(r, 200));
+      revived = c.mode !== 'down' && !c.out && c.hp === c.maxHp && !c.fighting;
+    }
+    return { revived, start, afterOne, wentOut, downs, hp: c.hp, mode: c.mode, held: !!c.held, holding: !!pl.holdingPerson, gotUp: modes.some(m => m !== 'down') };
   });
   if (kout.err) bad('knockout: ' + kout.err);
   else {
@@ -508,8 +514,9 @@ const URL = process.env.URL || 'http://127.0.0.1:4320/';
       ? ok(`slap: takes health (${kout.start} -> ${kout.afterOne} on one slap)`)
       : bad(`slap: took no health — ${kout.start} -> ${kout.afterOne}`);
     !kout.wentOut ? bad(`knockout: never went out — ${kout.downs} knockdowns, hp ${Math.round(kout.hp)}, mode ${kout.mode}, held ${kout.held}, holding ${kout.holding}`)
-      : kout.gotUp ? bad('knockout: they got back up — out is supposed to be out')
-        : ok(`knockout: out after ${kout.downs} knockdowns, and it stays out`);
+      : kout.gotUp ? bad('knockout: back up within 2s, that is a stumble not a knockout')
+        : kout.revived ? ok(`knockout: out after ${kout.downs} knockdowns, then revives with full health`)
+          : bad(`knockout: never revived — hp ${Math.round(kout.hp)}, mode ${kout.mode}`);
   }
 
   // THE TELEGRAPH. An instant hit is not a fight, it is a tax.

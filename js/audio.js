@@ -10,7 +10,7 @@
 // before a user gesture, and a game that boots silent and stays silent is the
 // single most common way this goes wrong.
 
-import { BUST } from './config.js?v=0.6.2';
+import { BUST } from './config.js?v=0.6.3';
 
 let ctx = null;
 let master = null;

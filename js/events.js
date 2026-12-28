@@ -5,9 +5,9 @@
 // the winning move, a fire drill empties the floor, free coffee day removes the
 // cooldown. That is the difference between an event and a notification.
 
-import { FX } from './fx.js?v=0.6.2';
-import { SFX } from './audio.js?v=0.6.2';
-import { COFFEE } from './config.js?v=0.6.2';
+import { FX } from './fx.js?v=0.6.3';
+import { SFX } from './audio.js?v=0.6.3';
+import { COFFEE } from './config.js?v=0.6.3';
 
 export const EVENTS = [
   {
