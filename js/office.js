@@ -169,12 +169,13 @@ export class Coworker extends Body {
       const dx = s.player.cx - this.cx;
       this.face = Math.sign(dx) || 1;
       this.mode = 'hunt';
-      if (Math.abs(dx) > 40) {
+      if (Math.abs(dx) > 110) {
         this.vx += this.face * 460 * dt;
         this.vx = Math.max(-135, Math.min(135, this.vx));
       } else {
-        // Close enough to be a problem. One warning, then they are on you.
-        this.provoke(s, 2);
+        // They come over and watch from just outside punching range, but they
+        // only swing if YOU hit THEM. See provoke().
+        this.vx *= 0.8;
       }
       return;
     }
@@ -252,9 +253,9 @@ export class Coworker extends Body {
     // they could never reach the point of getting up angry. Now they do.
     this.rage += amount;
     if (this.mode === 'down') return;
-    // FREE ROAM IS A BRAWL. There is no shift to keep and nobody to impress, so
-    // the floor does not politely take turns: the first person you touch turns,
-    // and the whole room turns with them, and they stay turned. In a mission
+    // ONLY THE PERSON YOU HIT COMES FOR YOU. The whole room used to turn with
+    // them; the user asked for one at a time. In free roam the first blow is
+    // enough and they stay turned. In a mission
     // they still need two real blows each, because a mission is a place you are
     // pretending to work.
     // The women on this floor run rather than square up — the user's call about
@@ -272,22 +273,6 @@ export class Coworker extends Body {
       this.mode = 'fight';
       this.timer = s.freeForAll ? 600 : 9;
       if (s.onFightBack) s.onFightBack(this);
-      if (s.freeForAll) {
-        // Set them directly rather than calling provoke, or this recurses
-        // through the whole floor once per person.
-        let joined = 0;
-        for (const c of s.coworkers) {
-          if (c === this || c.dead || c.held || c.fighting || c.visible === false) continue;
-          if (c.isManager) continue;              // he has his own arc; see main.js
-          if (c.female) continue;                 // they run; see provoke()
-          c.rage = Math.max(c.rage, need);
-          c.fighting = true;
-          c.timer = 600;
-          if (c.mode !== 'down') c.mode = 'fight';
-          joined++;
-        }
-        if (joined && s.onFloorTurns) s.onFloorTurns(joined);
-      }
     }
   }
 
@@ -301,8 +286,7 @@ export class Coworker extends Body {
       p.vx += this.face * 300; p.vy -= 120;
       const floored = p.takeHit(s, 14);
       FX.kick(floored ? 12 : 6, floored ? 0.11 : 0.06);
-      SFX.hit(floored ? 0.9 : 0.6);
-      SFX.voice('player', 'hurt', 0.5);
+      SFX.punch(floored ? 0.9 : 0.6);
       FX.float(p.cx, p.y - 10, floored ? 'DOWN' : 'OW', '#ff7b7b', floored ? 16 : 13);
     }
   }
@@ -310,7 +294,7 @@ export class Coworker extends Body {
   // TAKING A HIT IS NOT THE SAME AS GOING DOWN. A blow staggers them and eats
   // their health; they only hit the floor when it runs out. One punch used to
   // flatten anybody, which made every fight one frame long.
-  hit(s, dmg = 20) {
+  hit(s, dmg = 20, mine = true) {
     if (this.mode === 'down') { this.downT = Math.max(this.downT, 0.6); return; }
     // A swing already in flight LANDS. Interrupting it on every hit is what
     // made them harmless: you could stand in front of someone and cancel their
@@ -328,15 +312,17 @@ export class Coworker extends Body {
       // knock(), so a colleague absorbed a whole combo in total silence and
       // then yelped once, on the floor. SFX.voice rate-limits per person, so
       // a five-beat string does not stack five yelps.
-      SFX.voice(this.name, dmg > 24 ? 'scream' : 'hurt', Math.min(1, 0.35 + dmg / 50));
-      this.provoke(s, 1);
+      SFX.ouch(this.name, dmg > 24, Math.min(1, 0.35 + dmg / 50));
+      if (mine) this.provoke(s, 1);
       return false;
     }
-    this.knock(s, dmg);
+    this.knock(s, dmg, mine);
     return true;
   }
 
-  knock(s, dmg = 38) {
+  // `mine` is false when it was debris or a flying colleague, not the player,
+  // that hit them: they take the damage but do not come after you for it.
+  knock(s, dmg = 38, mine = true) {
     // STAGGER RESISTANCE WHILE FIGHTING. A full five-beat combo does 85 against
     // 100 hp, so someone who turned on you was floored by almost every string,
     // spent 1-3s prone, got up, walked back into range and was floored again.
@@ -362,7 +348,7 @@ export class Coworker extends Body {
     if (this.fighting && this.knockCd > 0) {
       this.hp = Math.max(8, Math.round(this.maxHp * 0.30));
       this.hurtT = 0.26;
-      this.provoke(s, 1);
+      if (mine) this.provoke(s, 1);
       return;
     }
     // OUT COLD ON THE SECOND KNOCKDOWN, NOT THE FIRST.
@@ -389,7 +375,7 @@ export class Coworker extends Body {
     this.hp = Math.round(this.maxHp * 0.55);   // they get up hurt, not fresh
     // A real thumping gets a scream; a shove gets a yelp. The voice module
     // rate-limits per person, so a combo does not stack four of them.
-    SFX.voice(this.name, dmg > 45 ? 'scream' : 'hurt', Math.min(1, dmg / 60));
+    SFX.ouch(this.name, true, Math.min(1, dmg / 60));
     this.va = (Math.random() - 0.5) * 12;
     if (!this.annoyed) { this.annoyed = true; s.annoyed++; }
   }
@@ -468,8 +454,7 @@ export class Boss extends Body {
       p.vx += this.face * 520; p.vy -= 240;
       const bossFloored = p.takeHit(s, 26);
       FX.kick(bossFloored ? 15 : 9, bossFloored ? 0.14 : 0.09);
-      SFX.hit(bossFloored ? 1 : 0.9);
-      SFX.voice('player', 'hurt', 0.8);
+      SFX.punch(bossFloored ? 1 : 0.9);
       FX.float(p.cx, p.y - 10, bossFloored ? 'FLOORED' : 'OW', '#ff7b7b', bossFloored ? 17 : 15);
     }
   }

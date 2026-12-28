@@ -294,6 +294,18 @@ numbers to change are the `loud` arguments in `SFX.voice`; the bandpass pair at
 Q=7 throws away most of the oscillator's energy, which is why the raw values
 look so hot next to the measured peaks.
 
+### Recorded punches and ouches (v0.6.1)
+
+`SFX.punch()` and `SFX.ouch()` play clips cut from two supplied recordings by
+`tools/cut-hits.py` into `assets/audio/hits/`. Picked at random, never the same
+clip twice running. The synth `hit` / `voice` are the fallback if a file is
+missing. `hit` is still the sound for swung objects, slaps and chokes.
+
+Loudest 80ms above 150Hz (what a phone can play), rendered offline:
+`hit(1.0)` 0.049, `punch(1.0)` 0.078, `punch(0.35)` 0.057, ouch 0.052-0.056.
+
+The ouch at 10.95-11.69 of its recording is left out **on request**.
+
 ---
 
 ## 6. If something goes quiet

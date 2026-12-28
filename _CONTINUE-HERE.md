@@ -6,7 +6,7 @@ verifier, then look at section 9 for what is actually outstanding.
 
 - **Live:** https://digitaldotdeveloper.github.io/work-related/
 - **Repo:** `digitaldotdeveloper/work-related`, branch `main`, Pages off `main`
-- **Local:** `C:\Users\it\Desktop\Work Related`
+- **Local:** `C:\Users\it\Desktop\old\Work Related`
 - **Version:** the title screen prints it. That is how you tell whether a deploy
   actually reached the browser — see section 6.
 
@@ -29,6 +29,10 @@ runs by serving the folder.
 | All floors unlocked | `UNLOCK_ALL` in `js/config.js` |
 | One outfit, no appearance or colour choice | title screen; `TINT_SPRITES` in `main.js` |
 | The main character is FIRASS | `js/config.js` |
+
+**Only the person you hit fights back** (v0.6.1, the user's call). One punch hits
+one person, debris and chain reactions make no enemies, and security watches from
+a distance until you hit them. Do not bring back the whole floor turning.
 
 **The side missions were removed outright**, not hidden — the ladder, the run,
 the in-shift tracker and the 3 o'clock deadline are gone from the code.
@@ -54,6 +58,7 @@ assets/
   audio/ bg/ props/ ui/ weapons/
 tools/
   verify.js             RUN THIS. Pose coverage + anchors + 16 live checks
+  cut-hits.py           supplied recordings -> punch and ouch clips
   cutout.py             green-screen render -> game frame + anchors.json
   cutout-world.py       the same, for props and backdrops
   normalise-render.py   fixes a render drawn at the wrong scale or canvas

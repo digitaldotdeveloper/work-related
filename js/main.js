@@ -83,6 +83,10 @@ const S = {
   damageBody(b, dmg, src) {
     if (!b || b.dead) return;
     if (b.type === 'npc') {
+      // Did YOU do this? Your own blow, or something you threw straight at them.
+      // Anything further down a chain is an accident and nobody blames you.
+      const mine = src === this.player ||
+        !!(src && src.type === 'prop' && src.chainDepth <= 1);
       // A scrape is not a hit — but the cutoff has to sit BETWEEN combo beats,
       // not above them. 14 is above light[1] (12) and below light[2] (15), so
       // the opening jabs stagger and the string still escalates into a
@@ -91,17 +95,17 @@ const S = {
       if (dmg < 14) {
         b.hurtT = Math.max(b.hurtT, 0.22);
         b.vx += Math.sign(b.cx - (src ? src.cx : b.cx) || 1) * 60;
-        b.provoke(this, 0.5);
+        if (mine) b.provoke(this, 0.5);
         // A scrape still lands on a person, so it still gets a grunt. Silence
         // here is why the opening jabs of every combo read as hitting nothing:
         // beats 1 and 2 do 10 and 12 damage, both under this cutoff.
-        SFX.voice(b.name, 'hurt', 0.5);   // a mutter measured ~0.09 and vanished under the hit
+        SFX.ouch(b.name, false, 0.5);   // a mutter measured ~0.09 and vanished under the hit
         this.addAnger(0.4);
         return;
       }
       // A real blow eats HEALTH. Only an empty bar puts them on the floor —
       // one punch used to flatten anybody, which made every fight one frame long.
-      const floored = b.hit(this, dmg);
+      const floored = b.hit(this, dmg, mine);
       faceFor(b, floored ? 'dazed' : (b.hp < b.maxHp * 0.4 ? 'fury' : 'shock'));
       bark(b, floored ? pick(DOWNED, this.hits * 3) : pick(HURT, this.hits * 5),
            floored ? '#ffd75e' : '#ff9a9a');
@@ -118,9 +122,7 @@ const S = {
       b.seated = false;
       if (!b.fighting) { this.addAnger(6); return; }
       b.hp -= dmg; b.hurtT = 0.16;
-      // He swears when hurt. It is gibberish under a bleep, so it stays funny
-      // and stays rateable.
-      SFX.voice('boss', Math.random() < 0.45 ? 'curse' : 'hurt', 0.8);
+      SFX.ouch('boss', dmg > 24, 0.8);
       if (b.hp <= 0) { S.bossBeaten = true; bossDown(); }
       return;
     }
@@ -684,11 +686,6 @@ S.onPlayerDown = () => {
 };
 S.onPlayerUp = () => { toast('You get up.'); SFX.ui(true); };
 
-S.onFloorTurns = n => {
-  toast(`THE WHOLE FLOOR HAS HAD ENOUGH — ${n} of them are coming.`, 'boss');
-  SFX.bossRoar();
-  Music.cue('full_throttle');
-};
 S.onFightBack = c => {
   bark(c, pick(FIGHTBACK, (S.fbN = (S.fbN || 0) + 1) * 3), '#ff7b7b');
   toast(c.name + ' has had enough of you.', 'boss');

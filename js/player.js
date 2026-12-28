@@ -52,7 +52,7 @@ export class Player extends Body {
     // thrown monitor, a chain link or a falling prop hurt you in silence.
     // Putting it here means every source is covered; SFX.voice rate-limits per
     // person, so overlapping sources still only yelp once.
-    SFX.voice('player', dmg >= 22 ? 'scream' : 'hurt', Math.min(1, 0.45 + dmg / 45));
+    SFX.ouch('player', dmg >= 22 || this.hp <= 0, Math.min(1, 0.45 + dmg / 45));
     if (this.hp > 0) return false;
     this.hp = 0;
     this.downT = 2.2;
@@ -366,6 +366,7 @@ export class Player extends Body {
              7, '#ffd9d9', 220);
     FX.kick(4, 0.05);
     SFX.hit(0.30 + Math.min(0.4, v.slaps * 0.05));
+    SFX.ouch(v.name, false, 0.5);
     s.onSlap && s.onSlap(v, v.slaps);
   }
 
@@ -433,9 +434,24 @@ export class Player extends Body {
       this.vx += this.face * 520 * (1 / 60);
     }
 
+    // ONE SWING, ONE PERSON. A punch used to land on everybody standing in the
+    // box, so hitting Sami with a bystander at his shoulder started two fights.
+    // Whoever you are already fighting comes first, then the nearest on their
+    // feet, then anyone on the floor. A chair still sweeps the lot.
+    if (!W.sweep && !a.person) {
+      const rank = b => (b.mode === 'down' ? 10000 : 0) - (b === this.foe ? 1000 : 0)
+        + Math.abs(b.cx - this.cx);
+      for (const b of s.world.bodies) {
+        if (b.type !== 'npc' || b.dead || b.held || !rectsOverlap(box, b)) continue;
+        if (!a.person || rank(b) < rank(a.person)) a.person = b;
+      }
+      if (a.person) this.foe = a.person;
+    }
+
     for (const b of s.world.bodies) {
       if (b === this || b.dead || b.held || a.hit.has(b.id)) continue;
       if (b.type === 'deco') continue;
+      if (!W.sweep && b.type === 'npc' && b !== a.person) continue;
       if (b === a.wep) continue;
       if (!rectsOverlap(box, b)) continue;
       if (!W.sweep && hitCount >= 1 && b.type === 'prop') continue;
@@ -464,7 +480,9 @@ export class Player extends Body {
       FX.spark(hx, hy, d === ATTACK.heavy ? 9 : 5, d === ATTACK.heavy ? '#ffd9a8' : '#ffc98a',
                d === ATTACK.heavy ? 420 : 260);
       FX.kick(d.shake * W.shakeMul, d.hitstop * W.stopMul);
-      SFX.hit(Math.min(1, (d === ATTACK.heavy ? 1 : 0.35 + a.step * 0.2) * W.sfxMul));
+      // Fists and feet get the recorded punches. Swinging a chair is not a punch.
+      const pow = Math.min(1, (d === ATTACK.heavy ? 1 : 0.35 + a.step * 0.2) * W.sfxMul);
+      if (wep || (a.eq && a.eq !== 'fists')) SFX.hit(pow); else SFX.punch(pow);
       // The spin kick that ends the five-beat string gets a flourish over the
       // top of the synthesised hit. Only on connect - a finisher fanfare on a
       // whiff reads as a bug. Music.cue has its own cooldown, so a swing that
