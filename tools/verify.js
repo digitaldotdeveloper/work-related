@@ -41,6 +41,21 @@ let fail = 0;
 const bad = m => { fail++; console.log('  FAIL  ' + m); };
 const ok = m => console.log('  ok    ' + m);
 
+// Every import must carry the current ?v=, or a returning player runs new code
+// against old cached modules. tools/bump.py stamps them.
+{
+  const js = path.join(ROOT, 'js');
+  const v = /VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(js, 'config.js'), 'utf8'))[1];
+  const stale = [];
+  for (const f of fs.readdirSync(js).filter(f => f.endsWith('.js'))) {
+    for (const m of fs.readFileSync(path.join(js, f), 'utf8').matchAll(/from '(\.\/[^']+)'/g)) {
+      if (!m[1].endsWith('?v=' + v)) stale.push(f + ' -> ' + m[1]);
+    }
+  }
+  stale.length ? bad('imports without ?v=' + v + ' (run tools/bump.py): ' + stale.join(', '))
+               : ok('every import carries ?v=' + v);
+}
+
 // --------------------------------------------------------------- the spec
 // Pull the quoted pose names out of each selector. Deliberately regex over the
 // source rather than a hand-kept list: a hand-kept list drifts the moment

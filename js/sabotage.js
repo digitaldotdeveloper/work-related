@@ -14,8 +14,8 @@
 //
 // Combat is a means to ruin, never the point.
 
-import { FX } from './fx.js';
-import { SFX } from './audio.js';
+import { FX } from './fx.js?v=0.6.2';
+import { SFX } from './audio.js?v=0.6.2';
 
 // ---------------------------------------------------------------
 // RUIN. Every source is weighted by how much of the WORKDAY it stops, not by

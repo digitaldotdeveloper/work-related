@@ -113,8 +113,10 @@ character once went live and could not be seen: the PNGs on the server were
 byte-identical to local and the browser simply never asked for them.
 
 **So every asset URL carries `?v=VERSION`, and `VERSION` lives in
-`js/config.js`. BUMP IT WHENEVER ART OR AUDIO CHANGES**, and bump the two
-`?v=` strings in `index.html` with it. The title screen prints the version, so
+`js/config.js`. BUMP IT ON EVERY DEPLOY, code included, with
+`python tools/bump.py X.Y.Z`** - it stamps config, `index.html` and every js
+import. v0.6.1 shipped with bare imports and a returning player got the new
+`main.js` running old cached `office.js` and `audio.js`. The title screen prints the version, so
 "EARLY BUILD v0.6.0" is how you confirm a build actually arrived.
 
 Always verify the DEPLOYED url before telling anyone to look. Pages lags a push

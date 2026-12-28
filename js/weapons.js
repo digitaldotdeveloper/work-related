@@ -24,9 +24,9 @@
 // D5. A salary ticks while you work. Destruction is opt-in, so a player who
 //     breaks nothing must still be able to afford the shop.
 
-import { SFX } from './audio.js';
-import { Music } from './music.js';
-import { FX } from './fx.js';
+import { SFX } from './audio.js?v=0.6.2';
+import { Music } from './music.js?v=0.6.2';
+import { FX } from './fx.js?v=0.6.2';
 
 // ---------------------------------------------------------------
 // The career save. Coins, owned weapons and earned skills outlive a shift;

@@ -1,11 +1,11 @@
 // The office: props, coworkers, the boss, and the level layout.
 // Script section 10 — objects must interact physically, not decorate.
 
-import { Body } from './engine.js';
+import { Body } from './engine.js?v=0.6.2';
 import { FLOOR_Y, LEVEL_W, COL, ANGER_STAGES, ROOMS, FLOORS, FLOOR_ROOMS,
-         FLOOR_STAFF, SECURITY_TITLE, DOOR_W, DOOR_H, CUR } from './config.js';
-import { FX } from './fx.js';
-import { SFX } from './audio.js';
+         FLOOR_STAFF, SECURITY_TITLE, DOOR_W, DOOR_H, CUR } from './config.js?v=0.6.2';
+import { FX } from './fx.js?v=0.6.2';
+import { SFX } from './audio.js?v=0.6.2';
 
 // kind -> { w,h,mass,hp,value,label,color }
 export const PROPS = {

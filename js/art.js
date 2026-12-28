@@ -8,7 +8,7 @@
 // Sheets are expected as horizontal strips of equal frames; see assets/manifest.json
 // for the full list of slots the game will eventually ask for.
 
-import { COL, SLAP, BUST } from './config.js';
+import { COL, SLAP, BUST } from './config.js?v=0.6.2';
 
 export const ART = {
   sprites: {},          // key -> { img, frames, fw, fh, fps, anchorY }

@@ -1,7 +1,7 @@
 // Keyboard + touch. Both produce the same action flags so gameplay never
 // asks which one is being used.
 
-import { ATTACK } from './config.js';
+import { ATTACK } from './config.js?v=0.6.2';
 
 export const IN = {
   axis: 0,                 // -1..1 horizontal

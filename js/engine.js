@@ -2,7 +2,7 @@
 // Deliberately not a physics library: zero dependencies, zero cost, and the
 // whole thing is small enough to tune by hand for feel.
 
-import { GRAVITY, FLOOR_Y, LEVEL_W } from './config.js';
+import { GRAVITY, FLOOR_Y, LEVEL_W } from './config.js?v=0.6.2';
 
 let nextId = 1;
 

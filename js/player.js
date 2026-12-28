@@ -2,14 +2,14 @@
 // mostly about frame timing: startup / active / recover, buffered jumps,
 // coyote time, dodge i-frames, and a 3-hit light combo with a chain window.
 
-import { PLAYER, ATTACK, FLOOR_Y, SLAP, CARRY } from './config.js';
-import { Body, rectsOverlap } from './engine.js';
-import { FX } from './fx.js';
-import { IN } from './input.js';
-import { SFX } from './audio.js';
-import { WEAPONS, statsFor, propStats, propStyle, bump, hasSkill } from './weapons.js';
-import { Music } from './music.js';
-import { handAt, poseFor, castHeadAt } from './art.js';
+import { PLAYER, ATTACK, FLOOR_Y, SLAP, CARRY } from './config.js?v=0.6.2';
+import { Body, rectsOverlap } from './engine.js?v=0.6.2';
+import { FX } from './fx.js?v=0.6.2';
+import { IN } from './input.js?v=0.6.2';
+import { SFX } from './audio.js?v=0.6.2';
+import { WEAPONS, statsFor, propStats, propStyle, bump, hasSkill } from './weapons.js?v=0.6.2';
+import { Music } from './music.js?v=0.6.2';
+import { handAt, poseFor, castHeadAt } from './art.js?v=0.6.2';
 
 export class Player extends Body {
   constructor(x) {
@@ -482,7 +482,7 @@ export class Player extends Body {
       FX.kick(d.shake * W.shakeMul, d.hitstop * W.stopMul);
       // Fists and feet get the recorded punches. Swinging a chair is not a punch.
       const pow = Math.min(1, (d === ATTACK.heavy ? 1 : 0.35 + a.step * 0.2) * W.sfxMul);
-      if (wep || (a.eq && a.eq !== 'fists')) SFX.hit(pow); else SFX.punch(pow);
+      if (wep) SFX.hit(pow); else SFX.punch(pow);
       // The spin kick that ends the five-beat string gets a flourish over the
       // top of the synthesised hit. Only on connect - a finisher fanfare on a
       // whiff reads as a bug. Music.cue has its own cooldown, so a swing that
